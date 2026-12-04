@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aeterna Watches · Piezas seleccionadas</title>
+<meta name="description" content="Piezas seleccionadas para coleccionistas y amantes del tiempo. Compras, permutas y ventas.">
+<link rel="icon" href="img/logo-isotipo-navy.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#082644;--cream:#fdf8ea;--cream-2:#f4ecd7;--gold:#a8874a;--ink-soft:#4d6074;--line:rgba(8,38,68,.14)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--cream);color:var(--navy);font:300 16px/1.6 Jost,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.1}
+h2{font-size:clamp(32px,4.4vw,48px)}
+.eyebrow{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 24px;border:1px solid var(--navy);font:500 13px Jost,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;background:transparent;color:var(--navy);transition:.2s}
+.btn:hover{background:var(--navy);color:var(--cream)}
+.btn.solid{background:var(--navy);color:var(--cream)}
+.btn.solid:hover{background:#12395f}
+.btn svg{width:18px;height:18px;fill:currentColor}
+
+.note{background:var(--gold);color:#fff;text-align:center;font-size:12px;letter-spacing:.06em;padding:6px 12px}
+
+header{position:sticky;top:0;z-index:20;background:rgba(253,248,234,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:72px;gap:20px}
+header .logo img{height:44px}
+nav{display:flex;gap:30px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:400}
+nav a:hover{color:var(--gold)}
+
+.hero{display:grid;grid-template-columns:1.05fr .95fr;min-height:min(680px,calc(100vh - 100px));border-bottom:1px solid var(--line)}
+.hero-text{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:60px max(20px,calc((100vw - 1180px)/2)) 60px;padding-right:56px}
+.hero h1{font-size:clamp(42px,5.6vw,76px);margin-bottom:22px}
+.hero h1 em{color:var(--gold)}
+.hero p{max-width:440px;color:var(--ink-soft);font-size:18px;margin-bottom:34px}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.hero-img{position:relative;min-height:420px}
+.hero-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 62%}
+
+.services{background:var(--navy);color:var(--cream)}
+.services .wrap{display:grid;grid-template-columns:repeat(4,1fr);padding-block:34px}
+.services div{padding:8px 26px;border-left:1px solid rgba(253,248,234,.18)}
+.services div:first-child{border:0;padding-left:0}
+.services h3{font-size:24px;margin-bottom:4px}
+.services p{font-size:14px;opacity:.72}
+
+section.block{padding:96px 0}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:38px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:none;color:var(--navy);padding:8px 16px;border-radius:99px;font:400 13px Jost,sans-serif;cursor:pointer}
+.chip.on{background:var(--navy);border-color:var(--navy);color:var(--cream)}
+
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:34px 20px}
+.card{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.ph{width:100%;aspect-ratio:4/5;overflow:hidden;background:var(--cream-2);position:relative}
+.ph img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.card:hover .ph img{transform:scale(1.04)}
+.brand{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-top:14px}
+.card h3{font-size:23px;margin:2px 0 6px}
+.more{font-size:13px;border-bottom:1px solid var(--navy);display:inline-block;line-height:1.4}
+
+.import{background:var(--cream-2)}
+.import .wrap{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.import p{color:var(--ink-soft);margin:18px 0 28px;max-width:460px}
+.steps{list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:22px;padding:20px 0;border-top:1px solid var(--line)}
+.steps li::before{content:counter(s,upper-roman);font:500 26px "Cormorant Garamond",serif;color:var(--gold);width:34px;flex:none}
+.steps b{font-weight:500;display:block}
+.steps span{font-size:14px;color:var(--ink-soft)}
+
+.sold-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.sold .ph img{filter:grayscale(.75) brightness(.9)}
+.tag{position:absolute;left:12px;top:12px;background:var(--navy);color:var(--cream);font-size:11px;letter-spacing:.2em;padding:5px 11px;text-transform:uppercase}
+.sold h3{font-size:20px}
+
+.reviews{background:var(--navy);color:var(--cream)}
+.rev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.rev{border:1px dashed rgba(253,248,234,.35);padding:30px}
+.stars{color:#d5b26b;letter-spacing:4px}
+.rev blockquote{font:italic 500 22px/1.4 "Cormorant Garamond",serif;margin:16px 0 22px}
+.rev cite{font-style:normal;font-size:13px;opacity:.7}
+
+footer{text-align:center;padding:70px 20px 100px}
+footer img{height:150px;margin:0 auto 24px}
+footer p{color:var(--ink-soft);margin-bottom:24px}
+footer .actions{justify-content:center}
+
+.fab{position:fixed;right:20px;bottom:20px;z-index:30;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.fab svg{width:30px;height:30px;fill:#fff}
+
+dialog{margin:auto;border:0;padding:0;width:min(940px,100% - 24px);max-height:92vh;background:var(--cream);color:var(--navy)}
+dialog::backdrop{background:rgba(4,18,34,.78)}
+.modal{display:grid;grid-template-columns:1fr 1fr}
+.gal .main{aspect-ratio:4/5;width:100%;object-fit:cover}
+.thumbs{display:flex;gap:8px;padding:8px}
+.thumbs img{width:60px;height:70px;object-fit:cover;cursor:pointer;opacity:.5}
+.thumbs img.on{opacity:1;outline:1px solid var(--navy)}
+.info{padding:48px 36px 36px;display:flex;flex-direction:column;align-items:flex-start}
+.info h3{font-size:36px;margin:4px 0 20px}
+dl{width:100%;margin-bottom:28px}
+dl div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+dt{color:var(--ink-soft)}
+dd{text-align:right}
+.close{position:absolute;right:10px;top:8px;border:0;background:var(--cream);color:var(--navy);width:36px;height:36px;border-radius:50%;font-size:22px;cursor:pointer;z-index:2}
+
+@media(max-width:900px){
+  nav{display:none}
+  .hero,.import .wrap,.modal{grid-template-columns:1fr}
+  .hero-text{padding:56px 20px}
+  .hero-img{min-height:480px}
+  .services .wrap{grid-template-columns:1fr 1fr;gap:22px 0}
+  .services div:nth-child(3){border:0;padding-left:0}
+  .grid,.sold-grid{grid-template-columns:1fr 1fr;gap:26px 12px}
+  .rev-grid{grid-template-columns:1fr}
+  section.block{padding:64px 0}
+  .info{padding:28px 22px}
+}
+</style>
+</head>
+<body>
+
+<div class="note">MOCKUP · Estados, reseñas y datos de las piezas son de ejemplo</div>
+
+<header>
+  <div class="wrap">
+    <a href="#" class="logo"><img src="img/logo-horizontal-navy.png" alt="Aeterna Watches"></a>
+    <nav>
+      <a href="#disponibles">Disponibles</a>
+      <a href="#importacion">Importación</a>
+      <a href="#vendidos">Vendidos</a>
+      <a href="#resenas">Reseñas</a>
+    </nav>
+    <a class="btn" data-wa="Hola Aeterna, quería hacer una consulta.">Consultar</a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-text">
+    <div class="eyebrow">Aeterna Watches</div>
+    <h1>Piezas seleccionadas para amantes <em>del tiempo</em></h1>
+    <p>Relojes para coleccionistas. Compramos, permutamos y vendemos, con atención directa por WhatsApp.</p>
+    <div class="actions">
+      <a class="btn solid" href="#disponibles">Ver disponibles</a>
+      <a class="btn" data-wa="Hola Aeterna, tengo un reloj para vender o permutar.">Vender o permutar</a>
+    </div>
+  </div>
+  <div class="hero-img"><img src="img/omegavintage-2.jpg" alt="Omega vintage en la muñeca"></div>
+</div>
+
+<div class="services">
+  <div class="wrap">
+    <div><h3>Ventas</h3><p>Piezas elegidas una por una.</p></div>
+    <div><h3>Compras</h3><p>Cotizamos tu reloj.</p></div>
+    <div><h3>Permutas</h3><p>Tu pieza como parte de pago.</p></div>
+    <div><h3>Importación</h3><p>Buscamos el que querés.</p></div>
+  </div>
+</div>
+
+<section class="block" id="disponibles">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="eyebrow">Colección</div><h2>Disponibles</h2></div>
+      <div class="filters" id="filters"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="block import" id="importacion">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">A pedido</div>
+      <h2>¿Buscás una pieza en particular?</h2>
+      <p>Importamos relojes a pedido. Contanos marca, modelo y presupuesto.</p>
+      <a class="btn solid" data-wa="Hola Aeterna, quiero encargar un reloj: ">Encargar un reloj</a>
+    </div>
+    <ol class="steps">
+      <li><div><b>Nos contás qué buscás</b><span>Marca, modelo, época o estilo.</span></div></li>
+      <li><div><b>Lo encontramos</b><span>Te pasamos opciones, fotos y precio.</span></div></li>
+      <li><div><b>Lo recibís</b><span>Coordinamos la entrega por WhatsApp.</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="block" id="vendidos">
+  <div class="wrap">
+    <div class="head"><div><div class="eyebrow">Ya encontraron dueño</div><h2>Vendidos</h2></div></div>
+    <div class="sold-grid" id="sold"></div>
+  </div>
+</section>
+
+<section class="block reviews" id="resenas">
+  <div class="wrap">
+    <div class="head"><div><div class="eyebrow">Clientes</div><h2>Reseñas</h2></div></div>
+    <div class="rev-grid">
+      <div class="rev"><div class="stars">★★★★★</div><blockquote>“Acá va la reseña real de un cliente sobre su compra.”</blockquote><cite>Nombre del cliente · Modelo</cite></div>
+      <div class="rev"><div class="stars">★★★★★</div><blockquote>“Acá va la reseña real de un cliente sobre una permuta.”</blockquote><cite>Nombre del cliente · Modelo</cite></div>
+      <div class="rev"><div class="stars">★★★★★</div><blockquote>“Acá va la reseña real de un cliente sobre un pedido importado.”</blockquote><cite>Nombre del cliente · Modelo</cite></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <img src="img/logo-vertical-navy.png" alt="Aeterna Watches">
+  <p>Compras, permutas y ventas · Importación a pedido</p>
+  <div class="actions">
+    <a class="btn" href="https://www.instagram.com/watches.aeterna/" target="_blank" rel="noopener">Instagram</a>
+    <a class="btn" href="https://whatsapp.com/channel/0029Vb9lC1wA2pL8jPrLxO0E" target="_blank" rel="noopener">Canal de WhatsApp</a>
+  </div>
+</footer>
+
+<a class="fab" data-wa="Hola Aeterna, quería hacer una consulta." aria-label="Consultar por WhatsApp"></a>
+
+<dialog id="modal">
+  <button class="close" aria-label="Cerrar">×</button>
+  <div class="modal">
+    <div class="gal"><img class="main" id="m-img" alt=""><div class="thumbs" id="m-thumbs"></div></div>
+    <div class="info">
+      <div class="brand" id="m-brand"></div>
+      <h3 id="m-name"></h3>
+      <dl id="m-specs"></dl>
+      <a class="btn solid" id="m-wa">Consultar por WhatsApp</a>
+    </div>
+  </div>
+</dialog>
+
+<script>
+// Número de WhatsApp con código de país, solo dígitos (ej: 54911XXXXXXXX). PENDIENTE.
+const WHATSAPP = "";
+
+// fotos: [archivo, posición vertical del recorte en %]
+const relojes = [
+  {brand:"Omega", name:"Vintage esfera champagne", dial:"Champagne", strap:"Acero", fotos:[["omegavintage-2",77],["omegavintage-1",67]]},
+  {brand:"Tag Heuer", name:"2000 Cronógrafo azul", dial:"Azul", strap:"Acero", fotos:[["tag2000-1",100],["tag2000-2",65],["tag2000-3",90]]},
+  {brand:"Bvlgari", name:"Aluminium", dial:"Blanca", strap:"Caucho y aluminio", fotos:[["bvlgari-1",77],["bvlgari-2",77]]},
+  {brand:"Seiko", name:"5 Automatic azul", dial:"Azul", strap:"Azul", fotos:[["seikoazul-1",45],["seikoazul-2",20]]},
+  {brand:"Tag Heuer", name:"Formula 1 Cronógrafo", dial:"Gris", strap:"Acero", fotos:[["tagf1-1",50],["tagf1-2",50]]},
+  {brand:"Seiko", name:"5 esfera plateada", dial:"Plateada", strap:"Acero", fotos:[["seikoplata-1",100],["seikoplata-2",73],["seikoplata-3",45]]},
+  {brand:"Seiko", name:"5 esfera negra", dial:"Negra", strap:"Acero", fotos:[["seikonegro-1",95],["seikonegro-2",65],["seikonegro-3",75]]},
+  {brand:"Seiko", name:"5 clásico, cuero negro", dial:"Plateada", strap:"Cuero negro", fotos:[["seikoclasico-1",50],["seikoclasico-2",50]]},
+  {brand:"Omega", name:"Constellation", dial:"Plateada", strap:"Acero", vendido:true, fotos:[["constellation-1",50]]},
+  {brand:"Tissot", name:"Vintage, cuero marrón", dial:"Plateada", strap:"Cuero marrón", vendido:true, fotos:[["tissotvintage-1",50],["tissotvintage-2",50]]},
+  {brand:"Tissot", name:"Extraplano", dial:"Blanca", strap:"Cuero negro", vendido:true, fotos:[["tissotslim-1",70]]},
+  {brand:"Seiko", name:"Vintage, cuero marrón", dial:"Gris", strap:"Cuero marrón", vendido:true, fotos:[["seikogris-1",60]]},
+];
+
+const $ = s => document.querySelector(s);
+const waURL = t => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
+const foto = ([f,y], alt) => `<img src="img/${f}.jpg" style="object-position:center ${y}%" alt="${alt}" loading="lazy">`;
+const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.900-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.300.1-.2 0-.3 0-.5l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.200c0 1.300.9 2.500 1.100 2.700s1.900 2.900 4.600 4c1.700.7 2.400.8 3.200.6.5-.1 1.500-.6 1.700-1.200s.2-1.100.2-1.200-.3-.2-.5-.3z"/></svg>';
+
+function card(r,i){
+  const alt = `${r.brand} ${r.name}`;
+  return `<button class="card" data-i="${i}"><div class="ph">${foto(r.fotos[0],alt)}${r.vendido?'<span class="tag">Vendido</span>':''}</div>
+    <div class="brand">${r.brand}</div><h3>${r.name}</h3>${r.vendido?'':'<span class="more">Ver y consultar</span>'}</button>`;
+}
+function render(marca="Todos"){
+  $("#grid").innerHTML = relojes.map((r,i)=>!r.vendido && (marca==="Todos"||r.brand===marca) ? card(r,i) : "").join("");
+  const marcas = ["Todos", ...new Set(relojes.filter(r=>!r.vendido).map(r=>r.brand))];
+  $("#filters").innerHTML = marcas.map(m=>`<button class="chip ${m===marca?'on':''}" data-m="${m}">${m}</button>`).join("");
+}
+render();
+$("#sold").innerHTML = relojes.map((r,i)=>r.vendido ? `<div class="sold"><div class="ph">${foto(r.fotos[0],`${r.brand} ${r.name}`)}<span class="tag">Vendido</span></div><div class="brand">${r.brand}</div><h3>${r.name}</h3></div>` : "").join("");
+
+document.querySelectorAll("[data-wa]").forEach(a=>{a.href=waURL(a.dataset.wa);a.target="_blank";a.rel="noopener"});
+$(".fab").innerHTML = ICON;
+
+const modal = $("#modal");
+function show(r,n){
+  $("#m-img").src = `img/${r.fotos[n][0]}.jpg`;
+  $("#m-img").style.objectPosition = `center ${r.fotos[n][1]}%`;
+  $("#m-thumbs").innerHTML = r.fotos.map((f,k)=>`<img src="img/${f[0]}.jpg" class="${k===n?'on':''}" data-k="${k}" alt="Foto ${k+1}">`).join("");
+}
+let actual;
+function abrir(i){
+  actual = relojes[i];
+  $("#m-brand").textContent = actual.brand;
+  $("#m-name").textContent = actual.name;
+  $("#m-img").alt = `${actual.brand} ${actual.name}`;
+  $("#m-specs").innerHTML = [["Esfera",actual.dial],["Malla",actual.strap],["Movimiento","A completar"],["Estado","A completar"],["Precio","Consultar"]]
+    .map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+  Object.assign($("#m-wa"), {href:waURL(`Hola Aeterna, quería consultar por el ${actual.brand} ${actual.name}.`), target:"_blank", rel:"noopener"});
+  show(actual,0); modal.showModal();
+}
+$("#grid").onclick = e => { const c = e.target.closest(".card"); if(c) abrir(+c.dataset.i) };
+$("#filters").onclick = e => { if(e.target.dataset.m) render(e.target.dataset.m) };
+$("#m-thumbs").onclick = e => { if(e.target.dataset.k) show(actual,+e.target.dataset.k) };
+$(".close").onclick = () => modal.close();
+modal.onclick = e => { if(e.target===modal) modal.close() };
+</script>
+</body>
+</html>

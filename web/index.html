@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aeterna Watches · Piezas seleccionadas</title>
+<meta name="description" content="Piezas seleccionadas para coleccionistas y amantes del tiempo. Compras, permutas y ventas.">
+<link rel="icon" href="img/logo-isotipo-navy.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#082644;--deep:#041629;--cream:#fdf8ea;--cream-2:#f3ead2;--gold:#a8874a;--gold-2:#d9bd84;--soft:#546678;--line:rgba(8,38,68,.13);--line-c:rgba(253,248,234,.14);--serif:"Cormorant Garamond",Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--cream);color:var(--navy);font:300 16px/1.65 Jost,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+.wrap{width:min(1200px,100% - 44px);margin-inline:auto}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.05;text-wrap:balance}
+h2{font-size:clamp(38px,5.2vw,64px);letter-spacing:-.01em}
+h2 em,h1 em{color:var(--gold);font-style:italic}
+.dark h2 em,.hero h1 em{color:var(--gold-2)}
+.eyebrow{display:flex;align-items:center;gap:14px;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:18px}
+.eyebrow::before{content:"";width:34px;height:1px;background:currentColor}
+.center{text-align:center}
+.center .eyebrow{justify-content:center}
+.center .eyebrow::after{content:"";width:34px;height:1px;background:currentColor}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:16px 30px;border:1px solid currentColor;font-weight:400;font-size:12px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;background:transparent;transition:background .3s,color .3s,border-color .3s}
+.btn:hover{background:var(--navy);border-color:var(--navy);color:var(--cream)}
+.btn.solid{background:var(--navy);border-color:var(--navy);color:var(--cream)}
+.btn.solid:hover{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn.gold{background:var(--gold-2);border-color:var(--gold-2);color:var(--deep)}
+.btn.gold:hover,.dark .btn:hover,.hero .btn:hover{background:var(--cream);border-color:var(--cream);color:var(--deep)}
+.btn svg{width:18px;height:18px;fill:currentColor}
+
+.note{position:fixed;left:14px;bottom:14px;z-index:40;background:rgba(4,22,41,.9);color:var(--gold-2);border:1px solid var(--line-c);font-size:11px;letter-spacing:.08em;padding:6px 12px;border-radius:99px;pointer-events:none}
+
+header{position:fixed;inset:0 0 auto;z-index:20;color:var(--cream);transition:background .35s,color .35s,box-shadow .35s}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:84px;gap:20px;transition:height .35s}
+header.stuck{background:rgba(253,248,234,.93);backdrop-filter:blur(12px);color:var(--navy);box-shadow:0 1px 0 var(--line)}
+header.stuck .wrap{height:68px}
+.logo{position:relative}
+.logo img{height:44px;transition:opacity .35s}
+.logo .n{position:absolute;inset:0 auto auto 0;opacity:0}
+.stuck .logo .n{opacity:1}.stuck .logo .c{opacity:0}
+nav{display:flex;gap:36px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:400}
+nav a{padding:4px 0;background:linear-gradient(currentColor,currentColor) left bottom/0 1px no-repeat;transition:background-size .3s}
+nav a:hover{background-size:100% 1px}
+header .btn{padding:11px 22px}
+
+.hero{position:relative;background:radial-gradient(120% 90% at 78% 30%,#12406b 0%,var(--navy) 42%,var(--deep) 100%);color:var(--cream);overflow:hidden}
+.hero .mark{position:absolute;left:-190px;bottom:-230px;width:720px;opacity:.045;pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:60px;align-items:center;min-height:max(100svh,700px);max-height:980px;padding-block:120px 70px}
+.hero h1{font-size:clamp(48px,6.6vw,96px);letter-spacing:-.015em;margin-bottom:28px}
+.hero p{max-width:430px;font-size:18px;opacity:.76;margin-bottom:40px}
+.actions{display:flex;gap:14px;flex-wrap:wrap}
+.arch{position:relative;width:min(430px,100%);justify-self:end;aspect-ratio:4/5.5}
+.arch::before{content:"";position:absolute;inset:-16px;border:1px solid rgba(217,189,132,.5);border-radius:999px 999px 0 0}
+.arch .frame{position:absolute;inset:0;border-radius:999px 999px 0 0;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.45)}
+.arch img{width:100%;height:100%;object-fit:cover;animation:zoom 14s ease-out both}
+.plaque{position:absolute;left:-54px;bottom:42px;background:var(--cream);color:var(--navy);padding:16px 26px 18px;box-shadow:0 20px 40px rgba(0,0,0,.3);cursor:pointer;border:0;text-align:left}
+.plaque small{display:block;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-weight:500}
+.plaque span{font-family:var(--serif);font-size:24px}
+@keyframes zoom{from{transform:scale(1.14)}to{transform:scale(1)}}
+@keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.hero-text>*{animation:up .9s cubic-bezier(.2,.7,.2,1) both}
+.hero-text>:nth-child(2){animation-delay:.12s}.hero-text>:nth-child(3){animation-delay:.24s}.hero-text>:nth-child(4){animation-delay:.36s}
+
+.marquee{background:var(--cream-2);border-bottom:1px solid var(--line);overflow:hidden;padding:20px 0}
+.track{display:flex;width:max-content;animation:run 32s linear infinite}
+.track span{font-family:var(--serif);font-size:26px;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;padding:0 34px;display:flex;align-items:center;gap:68px}
+.track span::after{content:"✦";font-size:11px;color:var(--gold)}
+@keyframes run{to{transform:translateX(-50%)}}
+
+section.block{padding:120px 0}
+.head{margin-bottom:54px}
+.filters{display:flex;gap:6px 34px;flex-wrap:wrap;justify-content:center;margin-top:34px;border-bottom:1px solid var(--line)}
+.chip{border:0;background:none;padding:10px 2px 14px;margin-bottom:-1px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;border-bottom:1px solid transparent;opacity:.55;transition:.25s}
+.chip:hover{opacity:1}
+.chip.on{opacity:1;border-color:var(--navy)}
+
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:52px 24px}
+.card{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;background:none;border:0;text-align:center;cursor:pointer;animation:up .6s both}
+.ph{position:relative;width:100%;aspect-ratio:4/5;overflow:hidden;background:var(--cream-2)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.ph .alt{opacity:0}
+.ph::after{content:"";position:absolute;inset:12px;border:1px solid rgba(253,248,234,.75);opacity:0;transform:scale(1.03);transition:.45s}
+.card:hover img,.card:focus-visible img{transform:scale(1.05)}
+.card:hover .alt,.card:focus-visible .alt{opacity:1}
+.card:hover .ph::after{opacity:1;transform:none}
+.brand{font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-top:20px}
+.card h3{font-size:24px;margin:4px 0 10px}
+.more{font-size:11px;letter-spacing:.2em;text-transform:uppercase;padding-bottom:3px;background:linear-gradient(var(--gold),var(--gold)) center bottom/24px 1px no-repeat;transition:background-size .35s}
+.card:hover .more{background-size:100% 1px}
+
+.dark{background:var(--navy);color:var(--cream)}
+.dark .eyebrow{color:var(--gold-2)}
+.feature .wrap{display:grid;grid-template-columns:1fr 1fr;gap:90px;align-items:center}
+.duo{position:relative;padding:0 70px 70px 0}
+.duo>img:first-child{width:100%;aspect-ratio:4/5;object-fit:cover}
+.duo>img:last-child{position:absolute;right:0;bottom:0;width:46%;aspect-ratio:4/5;object-fit:cover;border:8px solid var(--navy)}
+.feature p{opacity:.74;max-width:440px;margin:22px 0 30px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line-c);margin-bottom:36px}
+.facts div{padding:18px 0}
+.facts small{display:block;font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.55}
+.facts b{font:400 22px var(--serif)}
+
+.services{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line)}
+.svc{padding:44px 30px;border-left:1px solid var(--line);display:flex;flex-direction:column;align-items:flex-start;transition:background .35s,color .35s}
+.svc:first-child{border:0}
+.svc i{font:italic 400 20px var(--serif);color:var(--gold)}
+.svc h3{font-size:34px;margin:36px 0 10px}
+.svc p{font-size:14px;color:var(--soft);margin-bottom:26px;flex:1;transition:color .35s}
+.svc span{font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+.svc:hover{background:var(--navy);color:var(--cream)}
+.svc:hover p{color:rgba(253,248,234,.7)}
+
+.import{position:relative;overflow:hidden;background:var(--cream-2)}
+.import .mark{position:absolute;right:-160px;top:50%;translate:0 -50%;width:640px;opacity:.05}
+.import .wrap{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.import p{color:var(--soft);margin:22px 0 34px;max-width:430px}
+.steps{list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:28px;padding:28px 0;border-top:1px solid var(--line)}
+.steps li:last-child{border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s,upper-roman);font:italic 400 34px/1 var(--serif);color:var(--gold);width:44px;flex:none}
+.steps b{font:500 24px var(--serif);display:block}
+.steps span{font-size:14px;color:var(--soft)}
+
+.sold-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.sold{text-align:center}
+.sold .ph img{filter:grayscale(1) contrast(.95);transition:filter .6s,transform 1.2s}
+.sold:hover .ph img{filter:none;transform:scale(1.04)}
+.sold h3{font-size:21px;margin-top:4px}
+.tag{position:absolute;z-index:1;inset:auto 0 0;background:rgba(4,22,41,.82);color:var(--gold-2);font-size:10px;letter-spacing:.42em;padding:11px 0 11px .42em;text-transform:uppercase}
+
+.rev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.rev{position:relative;border:1px solid var(--line-c);background:rgba(253,248,234,.035);padding:54px 34px 34px;text-align:center}
+.rev::before{content:"“";position:absolute;top:-42px;left:50%;translate:-50%;width:76px;height:76px;border-radius:50%;background:var(--gold-2);color:var(--deep);font:500 62px/1.35 var(--serif)}
+.stars{color:var(--gold-2);letter-spacing:6px;font-size:13px}
+.rev blockquote{font:italic 400 25px/1.4 var(--serif);margin:18px 0 26px}
+.rev cite{font-style:normal;font-size:11px;letter-spacing:.22em;text-transform:uppercase;opacity:.6}
+
+.cta{padding:130px 0 110px}
+.cta img{width:96px;margin:0 auto 34px}
+.cta .actions{justify-content:center;margin-top:40px}
+
+footer{background:var(--deep);color:var(--cream);padding:60px 0 80px;font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:30px;flex-wrap:wrap}
+footer img{height:52px}
+footer nav{display:flex}
+footer p{opacity:.55}
+
+.fab{position:fixed;right:20px;bottom:20px;z-index:30;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:transform .25s}
+.fab:hover{transform:scale(1.08)}
+.fab svg{width:30px;height:30px;fill:#fff}
+
+dialog{margin:auto;border:0;padding:0;width:min(960px,100% - 24px);max-height:94vh;background:var(--cream);color:var(--navy)}
+dialog[open]{animation:up .4s both}
+dialog::backdrop{background:rgba(4,22,41,.82);backdrop-filter:blur(6px)}
+.modal{display:grid;grid-template-columns:1fr 1fr}
+.main{aspect-ratio:4/5;width:100%;object-fit:cover}
+.thumbs{display:flex;gap:8px;padding:10px}
+.thumbs button{border:0;background:none;padding:0;cursor:pointer;opacity:.5}
+.thumbs img{width:58px;aspect-ratio:4/5;object-fit:cover}
+.thumbs .on{opacity:1;outline:1px solid var(--gold)}
+.info{padding:56px 42px 40px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.info .brand{margin:0}
+.info h3{font-size:40px;margin:8px 0 26px}
+dl{width:100%;margin-bottom:32px}
+dl div{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14px}
+dt{color:var(--soft)}dd{text-align:right}
+.close{position:absolute;right:12px;top:12px;border:0;background:var(--cream);width:38px;height:38px;border-radius:50%;font-size:22px;cursor:pointer;z-index:2}
+
+.js .rv{opacity:0;transform:translateY(34px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .rv{opacity:1;transform:none}}
+
+@media(max-width:960px){
+  header nav{display:none}
+  .hero .wrap{grid-template-columns:1fr;max-height:none;padding-block:118px 0;gap:70px}
+  .hero h1{font-size:clamp(46px,13vw,76px)}
+  .arch{justify-self:center;width:min(420px,calc(100% - 36px))}
+  .plaque{left:-12px;bottom:24px}
+  .feature .wrap,.import .wrap,.modal{grid-template-columns:1fr}
+  .feature .wrap,.import .wrap{gap:52px}
+  .grid,.sold-grid{grid-template-columns:1fr 1fr;gap:34px 12px}
+  .services{grid-template-columns:1fr 1fr}
+  .svc{padding:28px 20px;border-bottom:1px solid var(--line)}
+  .svc:nth-child(3){border-left:0}
+  .svc h3{margin-top:18px;font-size:28px}
+  .rev-grid{grid-template-columns:1fr;gap:66px}
+  section.block{padding:80px 0}
+  .card h3{font-size:20px}
+  .duo{padding:0 34px 50px 0}
+  .info{padding:30px 22px}
+  footer .wrap{flex-direction:column;text-align:center}
+  .note{font-size:9px;max-width:calc(100% - 100px)}
+}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div class="wrap">
+    <a href="#" class="logo"><img class="c" src="img/logo-horizontal-cream.png" alt="Aeterna Watches"><img class="n" src="img/logo-horizontal-navy.png" alt=""></a>
+    <nav><a href="#disponibles">Disponibles</a><a href="#servicios">Servicios</a><a href="#vendidos">Vendidos</a><a href="#resenas">Reseñas</a></nav>
+    <a class="btn" data-wa="Hola Aeterna, quería hacer una consulta.">Consultar</a>
+  </div>
+</header>
+
+<div class="hero">
+  <img class="mark" src="img/logo-isotipo-cream.png" alt="">
+  <div class="wrap">
+    <div class="hero-text">
+      <div class="eyebrow">Aeterna Watches</div>
+      <h1>Piezas con historia, para amantes <em>del tiempo</em></h1>
+      <p>Relojes seleccionados para coleccionistas. Ventas, compras, permutas e importación a pedido.</p>
+      <div class="actions">
+        <a class="btn gold" href="#disponibles">Ver la colección</a>
+        <a class="btn" data-wa="Hola Aeterna, tengo un reloj para vender o permutar.">Vender o permutar</a>
+      </div>
+    </div>
+    <div class="arch">
+      <div class="frame"><img src="img/c/hero-seikoazul.jpg" alt="Seiko 5 de esfera azul sobre una copa dorada"></div>
+      <button class="plaque" data-open="3"><small>Seiko</small><span>5 esfera azul →</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="marquee" aria-hidden="true"><div class="track" id="track"></div></div>
+
+<section class="block" id="disponibles">
+  <div class="wrap">
+    <div class="head center rv"><div class="eyebrow">La colección</div><h2>Disponibles <em>hoy</em></h2><div class="filters" id="filters"></div></div>
+    <div class="grid rv" id="grid"></div>
+  </div>
+</section>
+
+<section class="block dark feature">
+  <div class="wrap">
+    <div class="duo rv"><img src="img/c/tag2000-1.jpg" alt="Tag Heuer 2000 en su estuche" loading="lazy"><img src="img/c/tag2000-2.jpg" alt="Tag Heuer 2000 en la muñeca" loading="lazy"></div>
+    <div class="rv">
+      <div class="eyebrow">Pieza destacada</div>
+      <h2>Tag Heuer 2000 <em>Cronógrafo</em></h2>
+      <p>Esfera azul con tres subesferas, bisel giratorio y malla de acero. Un deportivo clásico de la casa suiza.</p>
+      <div class="facts"><div><small>Esfera</small><b>Azul</b></div><div><small>Malla</small><b>Acero</b></div><div><small>Resistencia</small><b>200 m</b></div></div>
+      <button class="btn gold" data-open="1">Ver la pieza</button>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="servicios">
+  <div class="wrap">
+    <div class="head center rv"><div class="eyebrow">Qué hacemos</div><h2>Más que una <em>venta</em></h2></div>
+    <div class="services rv">
+      <a class="svc" href="#disponibles"><i>01</i><h3>Ventas</h3><p>Piezas elegidas una por una, con fotos reales de cada reloj.</p><span>Ver colección →</span></a>
+      <a class="svc" data-wa="Hola Aeterna, quiero vender un reloj."><i>02</i><h3>Compras</h3><p>¿Tenés un reloj guardado? Mandanos fotos y lo cotizamos.</p><span>Cotizar →</span></a>
+      <a class="svc" data-wa="Hola Aeterna, quiero hacer una permuta."><i>03</i><h3>Permutas</h3><p>Entregá tu pieza como parte de pago por la próxima.</p><span>Proponer →</span></a>
+      <a class="svc" href="#importacion"><i>04</i><h3>Importación</h3><p>Si no está en la colección, lo buscamos para vos.</p><span>Cómo funciona →</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="block import" id="importacion">
+  <img class="mark" src="img/logo-isotipo-navy.png" alt="">
+  <div class="wrap">
+    <div class="rv">
+      <div class="eyebrow">Importación a pedido</div>
+      <h2>¿Buscás una pieza <em>en particular?</em></h2>
+      <p>Contanos marca, modelo y presupuesto. Nosotros nos ocupamos de encontrarla.</p>
+      <a class="btn solid" data-wa="Hola Aeterna, quiero encargar un reloj: ">Encargar un reloj</a>
+    </div>
+    <ol class="steps rv">
+      <li><div><b>Nos contás qué buscás</b><span>Marca, modelo, época o estilo.</span></div></li>
+      <li><div><b>Lo encontramos</b><span>Te pasamos opciones, fotos y precio.</span></div></li>
+      <li><div><b>Lo recibís</b><span>Coordinamos la entrega por WhatsApp.</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="block" id="vendidos">
+  <div class="wrap">
+    <div class="head center rv"><div class="eyebrow">Ya encontraron dueño</div><h2>Vendidos</h2></div>
+    <div class="sold-grid rv" id="sold"></div>
+  </div>
+</section>
+
+<section class="block dark" id="resenas">
+  <div class="wrap">
+    <div class="head center rv" style="margin-bottom:90px"><div class="eyebrow">Clientes</div><h2>Lo que dicen <em>de nosotros</em></h2></div>
+    <div class="rev-grid rv">
+      <div class="rev"><div class="stars">★★★★★</div><blockquote>Acá va la reseña real de un cliente sobre su compra.</blockquote><cite>Nombre del cliente · Modelo</cite></div>
+      <div class="rev"><div class="stars">★★★★★</div><blockquote>Acá va la reseña real de un cliente sobre una permuta.</blockquote><cite>Nombre del cliente · Modelo</cite></div>
+      <div class="rev"><div class="stars">★★★★★</div><blockquote>Acá va la reseña real de un cliente sobre un pedido importado.</blockquote><cite>Nombre del cliente · Modelo</cite></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta center">
+  <div class="wrap rv">
+    <img src="img/logo-isotipo-navy.png" alt="">
+    <h2>Tu próximo reloj está <em>a un mensaje</em></h2>
+    <div class="actions">
+      <a class="btn solid" id="cta-wa" data-wa="Hola Aeterna, quería hacer una consulta.">Escribinos por WhatsApp</a>
+      <a class="btn" href="https://whatsapp.com/channel/0029Vb9lC1wA2pL8jPrLxO0E" target="_blank" rel="noopener">Seguir el canal</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <img src="img/logo-horizontal-cream.png" alt="Aeterna Watches">
+    <p>Piezas seleccionadas para coleccionistas y amantes del tiempo.</p>
+    <nav><a href="https://www.instagram.com/watches.aeterna/" target="_blank" rel="noopener">Instagram</a></nav>
+  </div>
+</footer>
+
+<div class="note">Mockup · datos de ejemplo</div>
+<a class="fab" data-wa="Hola Aeterna, quería hacer una consulta." aria-label="Consultar por WhatsApp"></a>
+
+<dialog id="modal">
+  <button class="close" aria-label="Cerrar">×</button>
+  <div class="modal">
+    <div><img class="main" id="m-img" alt=""><div class="thumbs" id="m-thumbs"></div></div>
+    <div class="info"><div class="brand" id="m-brand"></div><h3 id="m-name"></h3><dl id="m-specs"></dl><a class="btn solid" id="m-wa">Consultar por WhatsApp</a></div>
+  </div>
+</dialog>
+
+<script>
+// Número de WhatsApp con código de país, solo dígitos (ej: 54911XXXXXXXX). PENDIENTE.
+const WHATSAPP = "";
+
+const AUTO = "Automático";
+const relojes = [
+  {brand:"Omega", name:"Vintage champagne", dial:"Champagne", strap:"Acero", fotos:["omegavintage-2","omegavintage-1"]},
+  {brand:"Tag Heuer", name:"2000 Cronógrafo", dial:"Azul", strap:"Acero", fotos:["tag2000-1","tag2000-2","tag2000-3"]},
+  {brand:"Bvlgari", name:"Aluminium", dial:"Blanca", strap:"Caucho y aluminio", fotos:["bvlgari-1","bvlgari-2"]},
+  {brand:"Seiko", name:"5 esfera azul", dial:"Azul", strap:"Azul", fotos:["seikoazul-1","seikoazul-2"]},
+  {brand:"Tag Heuer", name:"Formula 1 Cronógrafo", dial:"Gris", strap:"Acero", fotos:["tagf1-1","tagf1-2"]},
+  {brand:"Seiko", name:"5 esfera plateada", dial:"Plateada", strap:"Acero", mov:AUTO, fotos:["seikoplata-1","seikoplata-2","seikoplata-3"]},
+  {brand:"Seiko", name:"5 esfera negra", dial:"Negra", strap:"Acero", mov:AUTO, fotos:["seikonegro-1","seikonegro-2","seikonegro-3"]},
+  {brand:"Seiko", name:"5 clásico", dial:"Plateada", strap:"Cuero negro", fotos:["seikoclasico-1","seikoclasico-2"]},
+  {brand:"Omega", name:"Constellation", vendido:true, fotos:["constellation-1"]},
+  {brand:"Tissot", name:"Vintage", vendido:true, fotos:["tissotvintage-1","tissotvintage-2"]},
+  {brand:"Tissot", name:"Extraplano", vendido:true, fotos:["tissotslim-1"]},
+  {brand:"Seiko", name:"Vintage gris", vendido:true, fotos:["seikogris-1"]},
+];
+
+const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
+const waURL = t => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
+const img = (f, alt, cls="") => `<img class="${cls}" src="img/c/${f}.jpg" alt="${alt}" loading="lazy">`;
+const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.900-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.300.1-.2 0-.3 0-.5l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.200c0 1.300.9 2.500 1.100 2.700s1.900 2.900 4.600 4c1.700.7 2.400.8 3.200.6.5-.1 1.500-.6 1.700-1.200s.2-1.100.2-1.200-.3-.2-.5-.3z"/></svg>';
+
+function render(marca="Todos"){
+  const disp = relojes.map((r,i)=>[r,i]).filter(([r])=>!r.vendido);
+  $("#grid").innerHTML = disp.filter(([r])=>marca==="Todos"||r.brand===marca).map(([r,i],k)=>{
+    const alt = `${r.brand} ${r.name}`;
+    return `<button class="card" data-open="${i}" style="animation-delay:${k*60}ms"><div class="ph">${img(r.fotos[0],alt)}${r.fotos[1]?img(r.fotos[1],"","alt"):""}</div>
+      <div class="brand">${r.brand}</div><h3>${r.name}</h3><span class="more">Consultar</span></button>`}).join("");
+  $("#filters").innerHTML = ["Todos",...new Set(disp.map(([r])=>r.brand))].map(m=>`<button class="chip ${m===marca?'on':''}" data-m="${m}">${m}</button>`).join("");
+}
+render();
+$("#sold").innerHTML = relojes.filter(r=>r.vendido).map(r=>`<div class="sold"><div class="ph">${img(r.fotos[0],`${r.brand} ${r.name}`)}<span class="tag">Vendido</span></div><div class="brand">${r.brand}</div><h3>${r.name}</h3></div>`).join("");
+
+const marcas = ["Omega","Tag Heuer","Seiko","Tissot","Bvlgari"].map(m=>`<span>${m}</span>`).join("");
+$("#track").innerHTML = marcas.repeat(4);
+
+$$("[data-wa]").forEach(a=>{a.href=waURL(a.dataset.wa);a.target="_blank";a.rel="noopener"});
+$(".fab").innerHTML = ICON;
+$("#cta-wa").insertAdjacentHTML("afterbegin", ICON);
+
+const modal = $("#modal"); let actual;
+function show(n){
+  $("#m-img").src = `img/c/${actual.fotos[n]}.jpg`;
+  $("#m-thumbs").innerHTML = actual.fotos.map((f,k)=>`<button data-k="${k}" class="${k===n?'on':''}" aria-label="Foto ${k+1}"><img src="img/c/${f}.jpg" alt=""></button>`).join("");
+}
+function abrir(i){
+  actual = relojes[i];
+  $("#m-brand").textContent = actual.brand;
+  $("#m-name").textContent = actual.name;
+  $("#m-img").alt = `${actual.brand} ${actual.name}`;
+  $("#m-specs").innerHTML = [["Esfera",actual.dial],["Malla",actual.strap],["Movimiento",actual.mov||"A completar"],["Estado","A completar"],["Precio","Consultar"]]
+    .map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+  Object.assign($("#m-wa"), {href:waURL(`Hola Aeterna, quería consultar por el ${actual.brand} ${actual.name}.`), target:"_blank", rel:"noopener"});
+  show(0); modal.showModal();
+}
+document.addEventListener("click", e=>{
+  const o = e.target.closest("[data-open]"); if(o) return abrir(+o.dataset.open);
+  const m = e.target.closest("[data-m]"); if(m) return render(m.dataset.m);
+  const k = e.target.closest("[data-k]"); if(k) return show(+k.dataset.k);
+  if(e.target===modal || e.target.closest(".close")) modal.close();
+});
+
+const header = $("#top"), onScroll = () => header.classList.toggle("stuck", scrollY>30);
+addEventListener("scroll", onScroll, {passive:true}); onScroll();
+
+if("IntersectionObserver" in window){
+  document.documentElement.classList.add("js");
+  const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)} }), {threshold:.08});
+  $$(".rv").forEach(el=>io.observe(el));
+}
+</script>
+</body>
+</html>
