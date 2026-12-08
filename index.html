@@ -136,7 +136,11 @@ section.block{padding:120px 0}
 .sold h3{font-size:21px;margin-top:4px}
 .tag{position:absolute;z-index:1;inset:auto 0 0;background:rgba(4,22,41,.82);color:var(--gold-2);font-size:10px;letter-spacing:.42em;padding:11px 0 11px .42em;text-transform:uppercase}
 
-.rev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.rev-wrap.is-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.rev-wrap.is-carousel{position:relative}
+.rev-viewport{overflow:hidden}
+.rev-track{display:flex;gap:24px;transition:transform .8s cubic-bezier(.2,.7,.2,1);will-change:transform}
+.rev-wrap.is-carousel .rev{flex:0 0 calc((100% - 48px)/3);min-width:0}
 .rev{position:relative;border:1px solid var(--line-c);background:rgba(253,248,234,.035);padding:54px 34px 34px;text-align:center}
 .rev::before{content:"“";position:absolute;top:-42px;left:50%;translate:-50%;width:76px;height:76px;border-radius:50%;background:var(--gold-2);color:var(--deep);font:500 62px/1.35 var(--serif)}
 .stars{color:var(--gold-2);letter-spacing:6px;font-size:13px}
@@ -192,7 +196,9 @@ dt{color:var(--soft)}dd{text-align:right}
   .svc{padding:28px 20px;border-bottom:1px solid var(--line)}
   .svc:nth-child(3){border-left:0}
   .svc h3{margin-top:18px;font-size:28px}
-  .rev-grid{grid-template-columns:1fr;gap:66px}
+  .rev-wrap.is-grid{grid-template-columns:1fr;gap:66px}
+  .rev-wrap.is-carousel .rev{flex:0 0 100%}
+  .rev-wrap.is-carousel .rev-track{gap:66px}
   section.block{padding:80px 0}
   .card h3{font-size:20px}
   .duo{padding:0 34px 50px 0}
@@ -292,7 +298,7 @@ dt{color:var(--soft)}dd{text-align:right}
 <section class="block dark" id="resenas">
   <div class="wrap">
     <div class="head center rv" style="margin-bottom:90px"><div class="eyebrow">Clientes</div><h2>Lo que dicen <em>de nosotros</em></h2></div>
-    <div class="rev-grid rv" id="rev-grid"></div>
+    <div class="rev-wrap rv" id="rev-host"></div>
   </div>
 </section>
 
@@ -371,9 +377,63 @@ const FALLBACK_REVIEWS = [
   {client_name:"Nombre del cliente",context:"Importación",quote:"Acá va la reseña real de un cliente sobre un pedido importado.",stars:5},
 ];
 let resenas = FALLBACK_REVIEWS;
+let revTimer, revResetting;
 const starRow = n => "★".repeat(Math.max(1, Math.min(5, Number(n) || 5)));
+const revCard = r => `<div class="rev"><div class="stars">${starRow(r.stars)}</div><blockquote>${esc(r.quote)}</blockquote><cite>${esc(r.client_name)}${r.context?` · ${esc(r.context)}`:""}</cite></div>`;
+
+function stopRevCarousel(){
+  clearInterval(revTimer);
+  revTimer = null;
+}
+
+function startRevCarousel(host, track, total){
+  stopRevCarousel();
+  if(total <= 3) return;
+  const step = () => {
+    if(revResetting) return;
+    let at = Number(track.dataset.at || 0) + 1;
+    track.dataset.at = at;
+    track.style.transition = "";
+    track.style.transform = `translate3d(-${at * track.slide}px,0,0)`;
+    if(at >= total){
+      revResetting = true;
+      track.addEventListener("transitionend", () => {
+        track.style.transition = "none";
+        at = 0;
+        track.dataset.at = "0";
+        track.style.transform = "translate3d(0,0,0)";
+        requestAnimationFrame(() => { track.style.transition = ""; revResetting = false; });
+      }, {once:true});
+    }
+  };
+  const sync = () => {
+    const card = track.querySelector(".rev");
+    track.slide = card ? card.getBoundingClientRect().width + (window.innerWidth <= 960 ? 66 : 24) : 0;
+    const at = Number(track.dataset.at || 0);
+    track.style.transition = "none";
+    track.style.transform = `translate3d(-${at * track.slide}px,0,0)`;
+    requestAnimationFrame(() => { track.style.transition = ""; });
+  };
+  sync();
+  addEventListener("resize", sync);
+  host.addEventListener("mouseenter", stopRevCarousel);
+  host.addEventListener("mouseleave", () => { if(!revTimer) revTimer = setInterval(step, 5200); });
+  revTimer = setInterval(step, 5200);
+}
+
 function renderReviews(){
-  $("#rev-grid").innerHTML = resenas.map(r=>`<div class="rev"><div class="stars">${starRow(r.stars)}</div><blockquote>${esc(r.quote)}</blockquote><cite>${esc(r.client_name)}${r.context?` · ${esc(r.context)}`:""}</cite></div>`).join("");
+  stopRevCarousel();
+  const host = $("#rev-host");
+  const html = resenas.map(revCard).join("");
+  if(resenas.length <= 3 || matchMedia("(prefers-reduced-motion: reduce)").matches){
+    host.className = "rev-wrap rv is-grid";
+    host.innerHTML = html;
+    return;
+  }
+  host.className = "rev-wrap rv is-carousel";
+  host.innerHTML = '<div class="rev-viewport"><div class="rev-track" data-at="0">' + html + html + "</div></div>";
+  const track = host.querySelector(".rev-track");
+  startRevCarousel(host, track, resenas.length);
 }
 
 fetch("/api/watches")
