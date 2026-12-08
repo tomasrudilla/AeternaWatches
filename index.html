@@ -292,11 +292,7 @@ dt{color:var(--soft)}dd{text-align:right}
 <section class="block dark" id="resenas">
   <div class="wrap">
     <div class="head center rv" style="margin-bottom:90px"><div class="eyebrow">Clientes</div><h2>Lo que dicen <em>de nosotros</em></h2></div>
-    <div class="rev-grid rv">
-      <div class="rev"><div class="stars">★★★★★</div><blockquote>Acá va la reseña real de un cliente sobre su compra.</blockquote><cite>Nombre del cliente · Modelo</cite></div>
-      <div class="rev"><div class="stars">★★★★★</div><blockquote>Acá va la reseña real de un cliente sobre una permuta.</blockquote><cite>Nombre del cliente · Modelo</cite></div>
-      <div class="rev"><div class="stars">★★★★★</div><blockquote>Acá va la reseña real de un cliente sobre un pedido importado.</blockquote><cite>Nombre del cliente · Modelo</cite></div>
-    </div>
+    <div class="rev-grid rv" id="rev-grid"></div>
   </div>
 </section>
 
@@ -369,11 +365,28 @@ function render(marca="Todos"){
   $("#filters").innerHTML = ["Todos",...new Set(disp.map(([r])=>r.brand))].map(m=>`<button class="chip ${m===marca?'on':''}" data-m="${esc(m)}">${esc(m)}</button>`).join("");
   $("#sold").innerHTML = relojes.filter(r=>r.sold).map(r=>`<div class="sold"><div class="ph">${img(r.photos[0],`${r.brand} ${r.name}`)}<span class="tag">Vendido</span></div><div class="brand">${esc(r.brand)}</div><h3>${esc(r.name)}</h3></div>`).join("");
 }
+const FALLBACK_REVIEWS = [
+  {client_name:"Nombre del cliente",context:"Modelo",quote:"Acá va la reseña real de un cliente sobre su compra.",stars:5},
+  {client_name:"Nombre del cliente",context:"Permuta",quote:"Acá va la reseña real de un cliente sobre una permuta.",stars:5},
+  {client_name:"Nombre del cliente",context:"Importación",quote:"Acá va la reseña real de un cliente sobre un pedido importado.",stars:5},
+];
+let resenas = FALLBACK_REVIEWS;
+const starRow = n => "★".repeat(Math.max(1, Math.min(5, Number(n) || 5)));
+function renderReviews(){
+  $("#rev-grid").innerHTML = resenas.map(r=>`<div class="rev"><div class="stars">${starRow(r.stars)}</div><blockquote>${esc(r.quote)}</blockquote><cite>${esc(r.client_name)}${r.context?` · ${esc(r.context)}`:""}</cite></div>`).join("");
+}
+
 fetch("/api/watches")
   .then(r => r.ok ? r.json() : Promise.reject())
   .then(data => { if (Array.isArray(data)) relojes = data; })
   .catch(() => {})
   .finally(() => render());
+
+fetch("/api/reviews")
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(data => { if (Array.isArray(data) && data.length) resenas = data; })
+  .catch(() => {})
+  .finally(() => renderReviews());
 
 const marcas = ["Omega","Tag Heuer","Seiko","Tissot","Bvlgari"].map(m=>`<span>${m}</span>`).join("");
 $("#track").innerHTML = marcas.repeat(4);

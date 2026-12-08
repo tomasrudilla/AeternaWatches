@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Cliente · Panel Aeterna</title>
+<link rel="icon" href="img/logo-isotipo-navy.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin-shared.css">
+</head>
+<body class="editor-page">
+
+<div class="shell">
+  <aside class="side">
+    <a href="admin.html" class="side-logo"><img src="img/logo-horizontal-cream.png" alt="Aeterna"></a>
+    <nav id="side-nav">
+      <a class="nav-item" href="admin.html#watches"><span class="ic">◇</span> Relojes</a>
+      <a class="nav-item on" href="admin.html#clients"><span class="ic">✦</span> Clientes</a>
+    </nav>
+    <div class="side-foot">
+      <a href="index.html" target="_blank" rel="noopener">Ver sitio</a>
+      <button type="button" id="logout">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <p class="breadcrumb"><a href="admin.html#clients">Panel</a> / Clientes / <span id="crumb">…</span></p>
+        <h1 id="page-title">Reseña</h1>
+      </div>
+      <a class="btn ghost" href="admin.html#clients">← Volver</a>
+    </header>
+
+    <div class="content">
+      <form id="review-form">
+        <div class="editor-grid" style="grid-template-columns:1fr">
+          <div class="panel-box" style="max-width:720px">
+            <h2>Testimonio del cliente</h2>
+            <p class="hint" style="margin-top:-12px;margin-bottom:22px">Aparece en la home, sección “Lo que dicen de nosotros”.</p>
+            <div class="grid2">
+              <label class="field"><span>Nombre del cliente *</span><input type="text" name="client_name" maxlength="80" required placeholder="Ej. Martín R."></label>
+              <label class="field"><span>Contexto</span><input type="text" name="context" maxlength="120" placeholder="Ej. Seiko 5 · Permuta"></label>
+              <label class="field full"><span>Reseña *</span><textarea name="quote" maxlength="1000" required placeholder="Lo que contó el cliente sobre la experiencia…"></textarea></label>
+              <div class="field"><span>Estrellas</span>
+                <input type="hidden" name="stars" id="stars-val" value="5">
+                <div class="stars-input" id="stars-ui" aria-label="Calificación"></div>
+              </div>
+              <label class="field"><span>Orden</span><input type="number" name="sort_order" step="1" value="0"></label>
+              <div class="field"><span>Visibilidad</span>
+                <div class="checks">
+                  <label><input type="checkbox" name="published" checked> Publicada en el sitio</label>
+                </div>
+              </div>
+            </div>
+            <div class="panel-box" style="margin-top:24px;background:var(--cream-2);box-shadow:none">
+              <div class="eyebrow">Vista previa</div>
+              <div class="stars" id="preview-stars" style="color:var(--gold);letter-spacing:2px;margin:10px 0"></div>
+              <blockquote id="preview-quote" style="font:400 26px/1.35 var(--serif);font-style:italic;margin-bottom:12px">“…”</blockquote>
+              <cite id="preview-cite" style="font-size:13px;color:var(--soft);font-style:normal"></cite>
+            </div>
+          </div>
+        </div>
+        <div class="sticky-actions">
+          <span class="status" id="status"></span>
+          <div style="display:flex;gap:10px">
+            <a class="btn" href="admin.html#clients">Cancelar</a>
+            <button type="submit" class="btn solid">Guardar reseña</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="admin-shared.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const reviewId = new URLSearchParams(location.search).get("id");
+let editing = null;
+let stars = 5;
+
+if (!Admin.requireAuth()) throw new Error();
+Admin.mountSidebar("clients");
+
+function setStatus(msg, isError = false) {
+  $("#status").textContent = msg;
+  $("#status").classList.toggle("err", isError);
+}
+
+function renderStarsUi() {
+  $("#stars-ui").innerHTML = [1, 2, 3, 4, 5].map((n) =>
+    `<button type="button" data-star="${n}" class="${n <= stars ? "on" : ""}" aria-label="${n} estrellas">★</button>`).join("");
+  $("#stars-val").value = stars;
+  $("#preview-stars").textContent = Admin.stars(stars);
+}
+
+function updatePreview() {
+  const f = $("#review-form").elements;
+  const q = f.quote.value.trim() || "…";
+  const name = f.client_name.value.trim() || "Nombre del cliente";
+  const ctx = f.context.value.trim();
+  $("#preview-quote").textContent = `“${q}”`;
+  $("#preview-cite").textContent = ctx ? `${name} · ${ctx}` : name;
+  $("#preview-stars").textContent = Admin.stars(stars);
+}
+
+function formData() {
+  const f = $("#review-form").elements;
+  return {
+    client_name: f.client_name.value,
+    context: f.context.value,
+    quote: f.quote.value,
+    stars: Number(f.stars.value),
+    sort_order: Number(f.sort_order.value || 0),
+    published: f.published.checked,
+  };
+}
+
+async function save(e) {
+  e.preventDefault();
+  setStatus("Guardando…");
+  try {
+    const body = JSON.stringify(formData());
+    if (reviewId && editing) {
+      await Admin.api(`/api/reviews?id=${editing.id}`, { method: "PUT", body });
+    } else {
+      await Admin.api("/api/reviews", { method: "POST", body });
+    }
+    Admin.toast("Reseña guardada");
+    location.href = "admin.html#clients";
+  } catch (err) {
+    setStatus(err.message, true);
+  }
+}
+
+async function init() {
+  renderStarsUi();
+  if (reviewId) {
+    const all = await Admin.api("/api/reviews?all=1");
+    editing = all.find((r) => r.id === Number(reviewId));
+    if (!editing) {
+      Admin.toast("Reseña no encontrada");
+      location.href = "admin.html#clients";
+      return;
+    }
+    const f = $("#review-form").elements;
+    $("#page-title").textContent = editing.client_name;
+    $("#crumb").textContent = "Editar";
+    f.client_name.value = editing.client_name;
+    f.context.value = editing.context || "";
+    f.quote.value = editing.quote;
+    f.sort_order.value = editing.sort_order ?? 0;
+    f.published.checked = editing.published;
+    stars = editing.stars ?? 5;
+    renderStarsUi();
+  } else {
+    $("#page-title").textContent = "Nueva reseña";
+    $("#crumb").textContent = "Nuevo";
+  }
+  updatePreview();
+}
+
+$("#stars-ui").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-star]");
+  if (!b) return;
+  stars = Number(b.dataset.star);
+  renderStarsUi();
+  updatePreview();
+});
+
+$("#review-form").addEventListener("input", updatePreview);
+$("#review-form").addEventListener("submit", save);
+
+init().catch((err) => Admin.toast(err.message));
+</script>
+</body>
+</html>

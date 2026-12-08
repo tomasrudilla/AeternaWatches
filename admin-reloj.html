@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Reloj · Panel Aeterna</title>
+<link rel="icon" href="img/logo-isotipo-navy.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin-shared.css">
+</head>
+<body class="editor-page">
+
+<div class="shell">
+  <aside class="side">
+    <a href="admin.html" class="side-logo"><img src="img/logo-horizontal-cream.png" alt="Aeterna"></a>
+    <nav id="side-nav">
+      <a class="nav-item on" href="admin.html#watches"><span class="ic">◇</span> Relojes</a>
+      <a class="nav-item" href="admin.html#clients"><span class="ic">✦</span> Clientes</a>
+    </nav>
+    <div class="side-foot">
+      <a href="index.html" target="_blank" rel="noopener">Ver sitio</a>
+      <button type="button" id="logout">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <p class="breadcrumb"><a href="admin.html#watches">Panel</a> / Relojes / <span id="crumb">…</span></p>
+        <h1 id="page-title">Reloj</h1>
+      </div>
+      <a class="btn ghost" href="admin.html#watches">← Volver</a>
+    </header>
+
+    <div class="content">
+      <form id="watch-form">
+        <div class="editor-grid">
+          <div class="panel-box">
+            <h2>Datos de la pieza</h2>
+            <div class="grid2">
+              <label class="field"><span>Marca *</span><input type="text" name="brand" maxlength="80" required list="brands"></label>
+              <label class="field"><span>Modelo *</span><input type="text" name="name" maxlength="120" required></label>
+              <label class="field"><span>Esfera</span><input type="text" name="dial" maxlength="80"></label>
+              <label class="field"><span>Malla</span><input type="text" name="strap" maxlength="80"></label>
+              <label class="field"><span>Movimiento</span><input type="text" name="movement" maxlength="80" list="movements"></label>
+              <label class="field"><span>Estado</span><input type="text" name="condition" maxlength="80" list="conditions"></label>
+              <label class="field"><span>Precio (vacío = Consultar)</span><input type="number" name="price" min="0" step="0.01"></label>
+              <label class="field"><span>Moneda</span><select name="currency"><option>USD</option><option>ARS</option></select></label>
+              <label class="field full"><span>Descripción</span><textarea name="description" maxlength="2000"></textarea></label>
+              <label class="field"><span>Orden en la grilla</span><input type="number" name="sort_order" step="1" value="0"></label>
+              <div class="field"><span>Visibilidad</span>
+                <div class="checks">
+                  <label><input type="checkbox" name="published" checked> Publicado</label>
+                  <label><input type="checkbox" name="sold"> Vendido</label>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="panel-box">
+            <h2>Fotos</h2>
+            <div class="photos" id="photos"></div>
+            <label class="drop" id="drop">
+              <input type="file" id="files" accept="image/*" multiple>
+              Arrastrá fotos acá o <u>elegilas</u>
+            </label>
+            <p class="hint">La primera es la portada; la segunda se ve al pasar el mouse. Se redimensionan a 1600&nbsp;px en JPEG antes de subir.</p>
+          </div>
+        </div>
+        <div class="sticky-actions">
+          <span class="status" id="status"></span>
+          <div style="display:flex;gap:10px">
+            <a class="btn" href="admin.html#watches">Cancelar</a>
+            <button type="submit" class="btn solid" id="save">Guardar reloj</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<datalist id="brands"></datalist>
+<datalist id="movements"><option>Automático</option><option>Cuarzo</option><option>Manual</option></datalist>
+<datalist id="conditions"><option>Nuevo</option><option>Excelente</option><option>Muy bueno</option><option>Bueno</option></datalist>
+
+<script src="admin-shared.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const params = new URLSearchParams(location.search);
+const watchId = params.get("id") ? Number(params.get("id")) : null;
+
+let editing = null;
+let photos = [];
+
+if (!Admin.requireAuth()) throw new Error();
+Admin.mountSidebar("watches");
+
+function setStatus(msg, isError = false) {
+  const s = $("#status");
+  s.textContent = msg;
+  s.classList.toggle("err", isError);
+}
+
+function renderPhotos() {
+  $("#photos").innerHTML = photos.map((p, i) => `
+    <div class="photo">
+      <img src="${Admin.esc(p.src)}" alt="">
+      ${p.pending ? `<span class="new">Nueva</span>` : ""}
+      <div class="tools">
+        <button type="button" data-move="${i}" data-dir="-1" ${i === 0 ? "disabled" : ""} aria-label="Antes">←</button>
+        <button type="button" data-remove="${i}" aria-label="Quitar">×</button>
+        <button type="button" data-move="${i}" data-dir="1" ${i === photos.length - 1 ? "disabled" : ""} aria-label="Después">→</button>
+      </div>
+    </div>`).join("");
+}
+
+function formData() {
+  const f = $("#watch-form").elements;
+  return {
+    brand: f.brand.value, name: f.name.value, dial: f.dial.value, strap: f.strap.value,
+    movement: f.movement.value, condition: f.condition.value, description: f.description.value,
+    price: f.price.value === "" ? null : Number(f.price.value), currency: f.currency.value,
+    sort_order: Number(f.sort_order.value || 0), published: f.published.checked, sold: f.sold.checked,
+  };
+}
+
+function addFiles(fileList) {
+  const imgs = [...fileList].filter((f) => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name));
+  photos.push(...imgs.map((file) => ({ file, src: URL.createObjectURL(file), pending: true })));
+  renderPhotos();
+}
+
+async function loadImage(file) {
+  try { return await createImageBitmap(file); }
+  catch {
+    return new Promise((ok, fail) => {
+      const im = new Image();
+      im.onload = () => ok(im);
+      im.onerror = () => fail(new Error(`No se pudo leer ${file.name}`));
+      im.src = URL.createObjectURL(file);
+    });
+  }
+}
+
+async function toJpegBase64(file, max = 1600, quality = 0.85) {
+  const src = await loadImage(file);
+  const k = Math.min(1, max / Math.max(src.width, src.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(src.width * k);
+  canvas.height = Math.round(src.height * k);
+  canvas.getContext("2d").drawImage(src, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise((ok) => canvas.toBlob(ok, "image/jpeg", quality));
+  return new Promise((ok) => {
+    const r = new FileReader();
+    r.onload = () => ok(r.result.split(",")[1]);
+    r.readAsDataURL(blob);
+  });
+}
+
+async function movePhoto(i, dir) {
+  const j = i + dir;
+  [photos[i], photos[j]] = [photos[j], photos[i]];
+  renderPhotos();
+  if (editing?.id && photos.every((p) => !p.pending)) {
+    try {
+      await Admin.api("/api/photos", { method: "PUT", body: JSON.stringify({ watch_id: editing.id, order: photos.map((p) => p.id) }) });
+    } catch (err) { setStatus(err.message, true); }
+  }
+}
+
+async function removePhoto(i) {
+  const p = photos[i];
+  if (p.pending) URL.revokeObjectURL(p.src);
+  else {
+    if (!confirm("¿Eliminar esta foto?")) return;
+    try { await Admin.api(`/api/photos?id=${p.id}`, { method: "DELETE" }); }
+    catch (err) { return setStatus(err.message, true); }
+  }
+  photos.splice(i, 1);
+  renderPhotos();
+}
+
+async function save(e) {
+  e.preventDefault();
+  const btn = $("#save");
+  btn.disabled = true;
+  try {
+    setStatus("Guardando…");
+    const body = JSON.stringify(formData());
+    const { id } = watchId && editing
+      ? await Admin.api(`/api/watches?id=${editing.id}`, { method: "PUT", body }).then(() => ({ id: editing.id }))
+      : await Admin.api("/api/watches", { method: "POST", body });
+    editing = { ...(editing || {}), id };
+
+    const pending = photos.filter((p) => p.pending);
+    for (const [n, p] of pending.entries()) {
+      setStatus(`Subiendo foto ${n + 1} de ${pending.length}…`);
+      const saved = await Admin.api("/api/photos", { method: "POST", body: JSON.stringify({ watch_id: id, data: await toJpegBase64(p.file) }) });
+      URL.revokeObjectURL(p.src);
+      Object.assign(p, saved, { pending: false, file: null });
+    }
+    if (photos.length > 1) {
+      await Admin.api("/api/photos", { method: "PUT", body: JSON.stringify({ watch_id: id, order: photos.map((p) => p.id) }) });
+    }
+
+    Admin.toast("Reloj guardado");
+    location.href = "admin.html#watches";
+  } catch (err) {
+    setStatus(err.message, true);
+    renderPhotos();
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function init() {
+  const all = await Admin.api("/api/watches?all=1");
+  $("#brands").innerHTML = [...new Set(all.map((w) => w.brand))].map((b) => `<option>${Admin.esc(b)}</option>`).join("");
+
+  if (watchId) {
+    editing = all.find((w) => w.id === watchId);
+    if (!editing) {
+      Admin.toast("Reloj no encontrado");
+      location.href = "admin.html#watches";
+      return;
+    }
+    const f = $("#watch-form").elements;
+    $("#page-title").textContent = `${editing.brand} ${editing.name}`;
+    $("#crumb").textContent = "Editar";
+    for (const k of ["brand", "name", "dial", "strap", "movement", "condition", "description", "currency", "sort_order", "price"]) {
+      f[k].value = editing[k] ?? "";
+    }
+    f.published.checked = editing.published;
+    f.sold.checked = editing.sold;
+    photos = editing.photos.map((p) => ({ ...p }));
+  } else {
+    $("#page-title").textContent = "Nuevo reloj";
+    $("#crumb").textContent = "Nuevo";
+    editing = null;
+    photos = [];
+  }
+  renderPhotos();
+}
+
+$("#watch-form").addEventListener("submit", save);
+$("#files").addEventListener("change", (e) => { addFiles(e.target.files); e.target.value = ""; });
+const drop = $("#drop");
+drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); addFiles(e.dataTransfer.files); });
+
+document.addEventListener("click", (e) => {
+  const mv = e.target.closest("[data-move]");
+  if (mv) return movePhoto(+mv.dataset.move, +mv.dataset.dir);
+  const rm = e.target.closest("[data-remove]");
+  if (rm) return removePhoto(+rm.dataset.remove);
+});
+
+init().catch((err) => Admin.toast(err.message));
+</script>
+</body>
+</html>
