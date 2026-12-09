@@ -36,7 +36,6 @@ h2 em,h1 em{color:var(--gold);font-style:italic}
 .btn.gold:hover,.dark .btn:hover,.hero .btn:hover{background:var(--cream);border-color:var(--cream);color:var(--deep)}
 .btn svg{width:18px;height:18px;fill:currentColor}
 
-.note{position:fixed;left:14px;bottom:14px;z-index:40;background:rgba(4,22,41,.9);color:var(--gold-2);border:1px solid var(--line-c);font-size:11px;letter-spacing:.08em;padding:6px 12px;border-radius:99px;pointer-events:none}
 
 header{position:fixed;inset:0 0 auto;z-index:20;color:var(--cream);transition:background .35s,color .35s,box-shadow .35s}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:84px;gap:20px;transition:height .35s}
@@ -211,7 +210,6 @@ dt{color:var(--soft)}dd{text-align:right}
   .duo{padding:0 34px 50px 0}
   .info{padding:30px 22px}
   footer .wrap{flex-direction:column;text-align:center}
-  .note{font-size:9px;max-width:calc(100% - 100px)}
 }
 </style>
 </head>
@@ -331,7 +329,6 @@ dt{color:var(--soft)}dd{text-align:right}
   </div>
 </footer>
 
-<div class="note">Mockup · datos de ejemplo</div>
 <a class="fab" data-wa="Hola Aeterna, quería hacer una consulta." aria-label="Consultar por WhatsApp"></a>
 
 <dialog id="modal">
@@ -343,8 +340,8 @@ dt{color:var(--soft)}dd{text-align:right}
 </dialog>
 
 <script>
-// Número de WhatsApp con código de país, solo dígitos (ej: 54911XXXXXXXX). PENDIENTE.
-const WHATSAPP = "";
+// Número de WhatsApp con código de país, solo dígitos.
+const WHATSAPP = "5491133960211";
 
 const AUTO = "Automático";
 const FALLBACK = [
