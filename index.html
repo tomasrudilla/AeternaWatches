@@ -67,6 +67,9 @@ header .btn{padding:11px 22px}
 @keyframes zoom{from{transform:scale(1.14)}to{transform:scale(1)}}
 @keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 .hero-text>*{animation:up .9s cubic-bezier(.2,.7,.2,1) both}
+.dots{display:flex;gap:10px;margin-top:34px}.dots[hidden]{display:none}
+.dots button{width:34px;height:2px;padding:10px 0;background:rgba(253,248,234,.35) content-box;border:0;cursor:pointer;transition:background .3s}
+.dots button.on{background:var(--gold-2) content-box}
 .hero-text>:nth-child(2){animation-delay:.12s}.hero-text>:nth-child(3){animation-delay:.24s}.hero-text>:nth-child(4){animation-delay:.36s}
 
 .marquee{background:var(--cream-2);border-bottom:1px solid var(--line);overflow:hidden;padding:20px 0}
@@ -101,7 +104,11 @@ section.block{padding:120px 0}
 .feature .wrap{display:grid;grid-template-columns:1fr 1fr;gap:90px;align-items:center}
 .duo{position:relative;padding:0 70px 70px 0}
 .duo>img:first-child{width:100%;aspect-ratio:4/5;object-fit:cover}
+.duo.solo{padding:0}.duo.solo>img{position:static;width:100%;border:0}
 .duo>img:last-child{position:absolute;right:0;bottom:0;width:46%;aspect-ratio:4/5;object-fit:cover;border:8px solid var(--navy)}
+.fslides{display:grid}
+.fslide{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .7s,visibility .7s}
+.fslide.on{opacity:1;visibility:visible}
 .feature p{opacity:.74;max-width:440px;margin:22px 0 30px}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line-c);margin-bottom:36px}
 .facts div{padding:18px 0}
@@ -223,16 +230,17 @@ dt{color:var(--soft)}dd{text-align:right}
   <div class="wrap">
     <div class="hero-text">
       <div class="eyebrow">Aeterna Watches</div>
-      <h1>Piezas con historia, para amantes <em>del tiempo</em></h1>
-      <p>Relojes seleccionados para coleccionistas. Ventas, compras, permutas e importación a pedido.</p>
+      <h1 id="hero-title">Piezas con historia, para amantes <em>del tiempo</em></h1>
+      <p id="hero-sub">Relojes seleccionados para coleccionistas. Ventas, compras, permutas e importación a pedido.</p>
       <div class="actions">
         <a class="btn gold" href="#disponibles">Ver la colección</a>
         <a class="btn" data-wa="Hola Aeterna, tengo un reloj para vender o permutar.">Vender o permutar</a>
       </div>
+      <div class="dots" id="hero-dots" hidden></div>
     </div>
     <div class="arch">
-      <div class="frame"><img src="img/c/hero-seikoazul.jpg" alt="Seiko 5 de esfera azul sobre una copa dorada"></div>
-      <button class="plaque" data-slug="seiko-5-esfera-azul"><small>Seiko</small><span>5 esfera azul →</span></button>
+      <div class="frame"><img id="hero-img" src="img/c/hero-seikoazul.jpg" alt="Seiko 5 de esfera azul sobre una copa dorada"></div>
+      <button class="plaque" id="hero-plaque" data-slug="seiko-5-esfera-azul"><small>Seiko</small><span>5 esfera azul →</span></button>
     </div>
   </div>
 </div>
@@ -246,6 +254,7 @@ dt{color:var(--soft)}dd{text-align:right}
   </div>
 </section>
 
+<div id="featured">
 <section class="block dark feature">
   <div class="wrap">
     <div class="duo rv"><img src="img/c/tag2000-1.jpg" alt="Tag Heuer 2000 en su estuche" loading="lazy"><img src="img/c/tag2000-2.jpg" alt="Tag Heuer 2000 en la muñeca" loading="lazy"></div>
@@ -258,6 +267,7 @@ dt{color:var(--soft)}dd{text-align:right}
     </div>
   </div>
 </section>
+</div>
 
 <section class="block" id="servicios">
   <div class="wrap">
@@ -436,6 +446,91 @@ function renderReviews(){
   startRevCarousel(host, track, resenas.length);
 }
 
+/* ---------- Banner (hero) ---------- */
+let slides = [], slideAt = 0, slideTimer;
+const restart = el => { if(!el) return; el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; };
+
+function showSlide(i){
+  const swap = slideAt !== i || slideTimer;
+  slideAt = i;
+  const s = slides[i];
+  $("#hero-title").innerHTML = esc(s.headline) + (s.headline_em ? ` <em>${esc(s.headline_em)}</em>` : "");
+  $("#hero-sub").textContent = s.subtitle || "";
+  $("#hero-sub").hidden = !s.subtitle;
+  const im = $("#hero-img");
+  im.src = s.image;
+  im.alt = [s.headline, s.headline_em].filter(Boolean).join(" ");
+  const pl = $("#hero-plaque");
+  pl.hidden = !s.watch_brand;
+  pl.dataset.slug = s.watch_slug || "";
+  pl.innerHTML = s.watch_brand ? `<small>${esc(s.watch_brand)}</small><span>${esc(s.watch_name)} →</span>` : "";
+  $$("#hero-dots button").forEach((b,k) => b.classList.toggle("on", k === i));
+  if(swap){ restart($("#hero-title")); restart($("#hero-sub")); restart(im); }
+}
+
+function startSlides(){
+  clearInterval(slideTimer); slideTimer = null;
+  const dots = $("#hero-dots");
+  dots.hidden = slides.length < 2;
+  dots.innerHTML = slides.length < 2 ? "" : slides.map((_,k) => `<button data-slide="${k}" aria-label="Banner ${k+1}"></button>`).join("");
+  showSlide(0);
+  if(slides.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const play = () => { clearInterval(slideTimer); slideTimer = setInterval(() => showSlide((slideAt + 1) % slides.length), 7000); };
+  const hero = $(".hero");
+  hero.addEventListener("mouseenter", () => { clearInterval(slideTimer); slideTimer = null; });
+  hero.addEventListener("mouseleave", play);
+  play();
+}
+
+fetch("/api/hero")
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(data => { if (Array.isArray(data) && data.length) { slides = data; startSlides(); } })
+  .catch(() => {});
+
+/* ---------- Piezas destacadas ---------- */
+function featuredHTML(f, k, total){
+  const name = `${f.watch_brand} ${f.watch_name}`;
+  const title = f.title ? esc(f.title) + (f.title_em ? ` <em>${esc(f.title_em)}</em>` : "") : esc(name);
+  const desc = f.description || f.watch_description;
+  const facts = (f.facts?.length ? f.facts : [{label:"Esfera",value:f.watch_dial},{label:"Malla",value:f.watch_strap}].filter(x => x.value));
+  const factsHTML = facts.map(x => `<div><small>${esc(x.label)}</small><b>${esc(x.value)}</b></div>`).join("");
+  const ph = f.photos.slice(0,2);
+  return `<div class="fslide${k === 0 ? " on" : ""}"><div class="wrap">
+    <div class="duo${ph.length < 2 ? " solo" : ""}">${ph.map((p,k) => img(p, k ? `${name} en la muñeca` : name)).join("")}</div>
+    <div><div class="eyebrow">Pieza destacada</div><h2>${title}</h2>
+      ${desc ? `<p>${esc(desc)}</p>` : ""}
+      ${factsHTML ? `<div class="facts" style="grid-template-columns:repeat(${facts.length},1fr)">${factsHTML}</div>` : ""}
+      <button class="btn gold" data-slug="${esc(f.watch_slug)}">Ver la pieza</button>
+      ${total > 1 ? `<div class="dots">${Array.from({length:total}, (_,n) => `<button data-fslide="${n}" class="${n === k ? "on" : ""}" aria-label="Pieza ${n+1}"></button>`).join("")}</div>` : ""}</div>
+  </div></div>`;
+}
+
+let featAt = 0, featCount = 0, featTimer;
+function showFeatured(i){
+  featAt = i;
+  $$("#featured .fslide").forEach((el,k) => el.classList.toggle("on", k === i));
+  $$("#featured .dots button").forEach(b => b.classList.toggle("on", +b.dataset.fslide === i));
+}
+function startFeatured(){
+  clearInterval(featTimer); featTimer = null;
+  if(featCount < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const play = () => { clearInterval(featTimer); featTimer = setInterval(() => showFeatured((featAt + 1) % featCount), 8000); };
+  const box = $("#featured");
+  box.onmouseenter = () => { clearInterval(featTimer); featTimer = null; };
+  box.onmouseleave = play;
+  play();
+}
+
+fetch("/api/featured")
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(data => {
+    if (!Array.isArray(data)) return;
+    featCount = data.length; featAt = 0;
+    $("#featured").innerHTML = data.length ? `<section class="block dark feature"><div class="fslides">${data.map((f,k) => featuredHTML(f,k,data.length)).join("")}</div></section>` : "";
+    startFeatured();
+  })
+  .catch(() => {});
+
 fetch("/api/watches")
   .then(r => r.ok ? r.json() : Promise.reject())
   .then(data => { if (Array.isArray(data)) relojes = data; })
@@ -476,6 +571,8 @@ document.addEventListener("click", e=>{
   const o = e.target.closest("[data-open]"); if(o) return abrir(+o.dataset.open);
   const s = e.target.closest("[data-slug]");
   if(s){ const i = relojes.findIndex(r=>r.slug===s.dataset.slug); return i>=0 ? abrir(i) : location.assign("#disponibles"); }
+  const fd = e.target.closest("[data-fslide]"); if(fd){ showFeatured(+fd.dataset.fslide); return; }
+  const d = e.target.closest("[data-slide]"); if(d){ showSlide(+d.dataset.slide); return; }
   const m = e.target.closest("[data-m]"); if(m) return render(m.dataset.m);
   const k = e.target.closest("[data-k]"); if(k) return show(+k.dataset.k);
   if(e.target===modal || e.target.closest(".close")) modal.close();

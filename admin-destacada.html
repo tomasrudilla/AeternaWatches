@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Pieza destacada · Panel Aeterna</title>
+<link rel="icon" href="img/logo-isotipo-navy.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin-shared.css">
+</head>
+<body class="editor-page">
+
+<div class="shell">
+  <aside class="side">
+    <a href="admin.html" class="side-logo"><img src="img/logo-horizontal-cream.png" alt="Aeterna"></a>
+    <nav id="side-nav">
+      <a class="nav-item" href="admin.html#watches"><span class="ic">◇</span> Relojes</a>
+      <a class="nav-item" href="admin.html#clients"><span class="ic">✦</span> Clientes</a>
+      <a class="nav-item" href="admin.html#banner"><span class="ic">▭</span> Banner</a>
+      <a class="nav-item on" href="admin.html#featured"><span class="ic">★</span> Destacadas</a>
+    </nav>
+    <div class="side-foot">
+      <a href="index.html" target="_blank" rel="noopener">Ver sitio</a>
+      <button type="button" id="logout">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <p class="breadcrumb"><a href="admin.html#featured">Panel</a> / Destacadas / <span id="crumb">…</span></p>
+        <h1 id="page-title">Pieza destacada</h1>
+      </div>
+      <a class="btn ghost" href="admin.html#featured">← Volver</a>
+    </header>
+
+    <div class="content">
+      <form id="form">
+        <div class="editor-grid">
+          <div class="panel-box">
+            <h2>Pieza destacada</h2>
+            <p class="hint" style="margin-top:-12px;margin-bottom:22px">Lo que dejes vacío se completa solo con los datos del reloj.</p>
+            <div class="grid2">
+              <label class="field full"><span>Reloj *</span><select name="watch_id" required><option value="">Elegir reloj…</option></select></label>
+              <label class="field full"><span>Título</span><input type="text" name="title" maxlength="160" placeholder="Tag Heuer 2000"></label>
+              <label class="field full"><span>Parte en cursiva dorada (final del título)</span><input type="text" name="title_em" maxlength="80" placeholder="Cronógrafo"></label>
+              <label class="field full"><span>Descripción</span><textarea name="description" maxlength="600"></textarea></label>
+            </div>
+            <h2 style="margin-top:28px">Datos clave <small style="font-weight:400;font-size:13px;color:var(--soft)">(hasta 3)</small></h2>
+            <div class="grid2" id="facts"></div>
+            <div class="grid2" style="margin-top:22px">
+              <label class="field"><span>Orden</span><input type="number" name="sort_order" step="1" value="0"></label>
+              <div class="field"><span>Visibilidad</span>
+                <div class="checks"><label><input type="checkbox" name="published" checked> Publicada en el sitio</label></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel-box">
+            <h2>Fotos</h2>
+            <div class="photos" id="photos" style="grid-template-columns:repeat(2,1fr)"></div>
+            <p class="hint">Se usan las dos primeras fotos del reloj. Para cambiarlas, editá el reloj en la sección Relojes.</p>
+          </div>
+        </div>
+        <div class="sticky-actions">
+          <span class="status" id="status"></span>
+          <div style="display:flex;gap:10px">
+            <a class="btn" href="admin.html#featured">Cancelar</a>
+            <button type="submit" class="btn solid" id="save">Guardar pieza destacada</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="admin-shared.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const featuredId = new URLSearchParams(location.search).get("id");
+let editing = null;
+let watches = [];
+
+if (!Admin.requireAuth()) throw new Error();
+Admin.mountSidebar("featured");
+
+function setStatus(msg, isError = false) {
+  $("#status").textContent = msg;
+  $("#status").classList.toggle("err", isError);
+}
+
+function renderFacts(facts = []) {
+  $("#facts").innerHTML = [0, 1, 2].map((i) => `
+    <label class="field"><span>Dato ${i + 1}</span><input type="text" data-fact="label" maxlength="30" placeholder="${["Esfera", "Malla", "Resistencia"][i]}" value="${Admin.esc(facts[i]?.label)}"></label>
+    <label class="field"><span>Valor</span><input type="text" data-fact="value" maxlength="40" placeholder="${["Azul", "Acero", "200 m"][i]}" value="${Admin.esc(facts[i]?.value)}"></label>`).join("");
+}
+
+function renderPhotos() {
+  const w = watches.find((x) => x.id === Number($("#form").elements.watch_id.value));
+  const ph = w?.photos.slice(0, 2) || [];
+  $("#photos").innerHTML = ph.length
+    ? ph.map((p) => `<div class="photo"><img src="${Admin.esc(p.src)}" alt=""></div>`).join("")
+    : `<p class="hint" style="grid-column:1/-1">Elegí un reloj para ver sus fotos.</p>`;
+}
+
+function readFacts() {
+  const labels = [...document.querySelectorAll("[data-fact=label]")];
+  const values = [...document.querySelectorAll("[data-fact=value]")];
+  return labels.map((l, i) => ({ label: l.value, value: values[i].value }));
+}
+
+async function save(e) {
+  e.preventDefault();
+  const btn = $("#save");
+  btn.disabled = true;
+  try {
+    setStatus("Guardando…");
+    const f = $("#form").elements;
+    const body = JSON.stringify({
+      watch_id: f.watch_id.value,
+      title: f.title.value,
+      title_em: f.title_em.value,
+      description: f.description.value,
+      facts: readFacts(),
+      sort_order: Number(f.sort_order.value || 0),
+      published: f.published.checked,
+    });
+    if (editing) await Admin.api(`/api/featured?id=${editing.id}`, { method: "PUT", body });
+    else await Admin.api("/api/featured", { method: "POST", body });
+    Admin.toast("Pieza destacada guardada");
+    location.href = "admin.html#featured";
+  } catch (err) {
+    setStatus(err.message, true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function init() {
+  const [all, list] = await Promise.all([
+    Admin.api("/api/watches?all=1"),
+    featuredId ? Admin.api("/api/featured?all=1") : Promise.resolve([]),
+  ]);
+  watches = all;
+  const f = $("#form").elements;
+  f.watch_id.innerHTML = `<option value="">Elegir reloj…</option>` +
+    watches.map((w) => `<option value="${w.id}">${Admin.esc(w.brand)} ${Admin.esc(w.name)}</option>`).join("");
+
+  if (featuredId) {
+    editing = list.find((x) => x.id === Number(featuredId));
+    if (!editing) {
+      Admin.toast("Pieza destacada no encontrada");
+      location.href = "admin.html#featured";
+      return;
+    }
+    $("#page-title").textContent = `${editing.watch_brand} ${editing.watch_name}`;
+    $("#crumb").textContent = "Editar";
+    f.watch_id.value = editing.watch_id;
+    f.title.value = editing.title || "";
+    f.title_em.value = editing.title_em || "";
+    f.description.value = editing.description || "";
+    f.sort_order.value = editing.sort_order ?? 0;
+    f.published.checked = editing.published;
+  } else {
+    $("#page-title").textContent = "Nueva pieza destacada";
+    $("#crumb").textContent = "Nueva";
+  }
+  renderFacts(editing?.facts);
+  renderPhotos();
+}
+
+$("#form").elements.watch_id.addEventListener("change", renderPhotos);
+$("#form").addEventListener("submit", save);
+init().catch((err) => Admin.toast(err.message));
+</script>
+</body>
+</html>

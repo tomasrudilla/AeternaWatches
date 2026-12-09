@@ -23,6 +23,33 @@ const Admin = {
     return "★".repeat(n) + "☆".repeat(5 - n);
   },
 
+  async loadImage(file) {
+    try { return await createImageBitmap(file); }
+    catch {
+      return new Promise((ok, fail) => {
+        const im = new Image();
+        im.onload = () => ok(im);
+        im.onerror = () => fail(new Error(`No se pudo leer ${file.name}`));
+        im.src = URL.createObjectURL(file);
+      });
+    }
+  },
+
+  async toJpegBase64(file, max = 1600, quality = 0.85) {
+    const src = await this.loadImage(file);
+    const k = Math.min(1, max / Math.max(src.width, src.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(src.width * k);
+    canvas.height = Math.round(src.height * k);
+    canvas.getContext("2d").drawImage(src, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((ok) => canvas.toBlob(ok, "image/jpeg", quality));
+    return new Promise((ok) => {
+      const r = new FileReader();
+      r.onload = () => ok(r.result.split(",")[1]);
+      r.readAsDataURL(blob);
+    });
+  },
+
   async api(path, options = {}) {
     const res = await fetch(path, {
       ...options,

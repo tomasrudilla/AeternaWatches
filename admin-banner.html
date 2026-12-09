@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Banner · Panel Aeterna</title>
+<link rel="icon" href="img/logo-isotipo-navy.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin-shared.css">
+</head>
+<body class="editor-page">
+
+<div class="shell">
+  <aside class="side">
+    <a href="admin.html" class="side-logo"><img src="img/logo-horizontal-cream.png" alt="Aeterna"></a>
+    <nav id="side-nav">
+      <a class="nav-item" href="admin.html#watches"><span class="ic">◇</span> Relojes</a>
+      <a class="nav-item" href="admin.html#clients"><span class="ic">✦</span> Clientes</a>
+      <a class="nav-item on" href="admin.html#banner"><span class="ic">▭</span> Banner</a>
+      <a class="nav-item" href="admin.html#featured"><span class="ic">★</span> Destacadas</a>
+    </nav>
+    <div class="side-foot">
+      <a href="index.html" target="_blank" rel="noopener">Ver sitio</a>
+      <button type="button" id="logout">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <p class="breadcrumb"><a href="admin.html#banner">Panel</a> / Banner / <span id="crumb">…</span></p>
+        <h1 id="page-title">Banner</h1>
+      </div>
+      <a class="btn ghost" href="admin.html#banner">← Volver</a>
+    </header>
+
+    <div class="content">
+      <form id="form">
+        <div class="editor-grid">
+          <div class="panel-box">
+            <h2>Texto del banner</h2>
+            <div class="grid2">
+              <label class="field full"><span>Título *</span><input type="text" name="headline" maxlength="160" required placeholder="Piezas con historia, para amantes"></label>
+              <label class="field full"><span>Parte en cursiva dorada (final del título)</span><input type="text" name="headline_em" maxlength="80" placeholder="del tiempo"></label>
+              <label class="field full"><span>Subtítulo</span><textarea name="subtitle" maxlength="300" placeholder="Relojes seleccionados para coleccionistas…"></textarea></label>
+              <label class="field full"><span>Etiqueta con enlace a un reloj</span><select name="watch_id"><option value="">Sin etiqueta</option></select></label>
+              <label class="field"><span>Orden</span><input type="number" name="sort_order" step="1" value="0"></label>
+              <div class="field"><span>Visibilidad</span>
+                <div class="checks"><label><input type="checkbox" name="published" checked> Publicado en el sitio</label></div>
+              </div>
+            </div>
+            <p class="hint">Con más de un banner publicado, el sitio los va rotando solo cada pocos segundos.</p>
+          </div>
+          <div class="panel-box">
+            <h2>Imagen</h2>
+            <div id="preview" style="margin:18px 0"></div>
+            <label class="drop" id="drop">
+              <input type="file" id="file" accept="image/*">
+              Arrastrá una foto acá o <u>elegila</u>
+            </label>
+            <p class="hint">Se recorta en arco vertical (proporción 4:5,5), así que funciona mejor una foto vertical con el reloj al centro. Se redimensiona a 1600&nbsp;px antes de subir.</p>
+          </div>
+        </div>
+        <div class="sticky-actions">
+          <span class="status" id="status"></span>
+          <div style="display:flex;gap:10px">
+            <a class="btn" href="admin.html#banner">Cancelar</a>
+            <button type="submit" class="btn solid" id="save">Guardar banner</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="admin-shared.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const slideId = new URLSearchParams(location.search).get("id");
+let editing = null;
+let file = null;
+let objectUrl = null;
+
+if (!Admin.requireAuth()) throw new Error();
+Admin.mountSidebar("banner");
+
+function setStatus(msg, isError = false) {
+  $("#status").textContent = msg;
+  $("#status").classList.toggle("err", isError);
+}
+
+function renderPreview() {
+  const src = objectUrl || editing?.image;
+  $("#preview").innerHTML = src
+    ? `<div style="width:min(240px,100%);aspect-ratio:4/5.5;border-radius:999px 999px 0 0;overflow:hidden;background:var(--cream-2)"><img src="${Admin.esc(src)}" alt="" style="width:100%;height:100%;object-fit:cover"></div>`
+    : `<div class="placeholder" style="padding:40px 0;text-align:center">Sin imagen</div>`;
+}
+
+function setFile(f) {
+  if (!f) return;
+  if (objectUrl) URL.revokeObjectURL(objectUrl);
+  file = f;
+  objectUrl = URL.createObjectURL(f);
+  renderPreview();
+}
+
+async function save(e) {
+  e.preventDefault();
+  if (!file && !editing) return setStatus("Elegí una imagen para el banner", true);
+  const btn = $("#save");
+  btn.disabled = true;
+  try {
+    setStatus(file ? "Subiendo imagen…" : "Guardando…");
+    const f = $("#form").elements;
+    const body = JSON.stringify({
+      headline: f.headline.value,
+      headline_em: f.headline_em.value,
+      subtitle: f.subtitle.value,
+      watch_id: f.watch_id.value || null,
+      sort_order: Number(f.sort_order.value || 0),
+      published: f.published.checked,
+      ...(file ? { image: await Admin.toJpegBase64(file) } : {}),
+    });
+    if (editing) await Admin.api(`/api/hero?id=${editing.id}`, { method: "PUT", body });
+    else await Admin.api("/api/hero", { method: "POST", body });
+    Admin.toast("Banner guardado");
+    location.href = "admin.html#banner";
+  } catch (err) {
+    setStatus(err.message, true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function init() {
+  const [watches, slides] = await Promise.all([
+    Admin.api("/api/watches?all=1"),
+    slideId ? Admin.api("/api/hero?all=1") : Promise.resolve([]),
+  ]);
+  $("#form").elements.watch_id.innerHTML = `<option value="">Sin etiqueta</option>` +
+    watches.map((w) => `<option value="${w.id}">${Admin.esc(w.brand)} ${Admin.esc(w.name)}</option>`).join("");
+
+  if (slideId) {
+    editing = slides.find((s) => s.id === Number(slideId));
+    if (!editing) {
+      Admin.toast("Banner no encontrado");
+      location.href = "admin.html#banner";
+      return;
+    }
+    const f = $("#form").elements;
+    $("#page-title").textContent = editing.headline;
+    $("#crumb").textContent = "Editar";
+    f.headline.value = editing.headline;
+    f.headline_em.value = editing.headline_em || "";
+    f.subtitle.value = editing.subtitle || "";
+    f.watch_id.value = editing.watch_id ?? "";
+    f.sort_order.value = editing.sort_order ?? 0;
+    f.published.checked = editing.published;
+  } else {
+    $("#page-title").textContent = "Nuevo banner";
+    $("#crumb").textContent = "Nuevo";
+  }
+  renderPreview();
+}
+
+$("#form").addEventListener("submit", save);
+$("#file").addEventListener("change", (e) => { setFile(e.target.files[0]); e.target.value = ""; });
+const drop = $("#drop");
+drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); setFile(e.dataTransfer.files[0]); });
+
+init().catch((err) => Admin.toast(err.message));
+</script>
+</body>
+</html>

@@ -1,13 +1,6 @@
-import { db, route, requireAdmin, intParam, HttpError } from "./_lib/core.js";
+import { db, route, requireAdmin, intParam, sniffMime, HttpError } from "./_lib/core.js";
 
 const MAX_BYTES = 3 * 1024 * 1024;
-
-function sniffMime(buf) {
-  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "image/jpeg";
-  if (buf.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]))) return "image/png";
-  if (buf.toString("ascii", 0, 4) === "RIFF" && buf.toString("ascii", 8, 12) === "WEBP") return "image/webp";
-  return null;
-}
 
 export default route({
   async GET(req, res) {

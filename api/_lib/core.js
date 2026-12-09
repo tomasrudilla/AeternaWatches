@@ -25,6 +25,19 @@ export function requireAdmin(req) {
   if (!timingSafeEqual(digest(given), digest(expected))) throw new HttpError(401, "No autorizado");
 }
 
+export function text(value, max) {
+  if (value == null) return null;
+  const t = String(value).trim();
+  return t ? t.slice(0, max) : null;
+}
+
+export function sniffMime(buf) {
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "image/jpeg";
+  if (buf.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]))) return "image/png";
+  if (buf.toString("ascii", 0, 4) === "RIFF" && buf.toString("ascii", 8, 12) === "WEBP") return "image/webp";
+  return null;
+}
+
 export function intParam(value, label) {
   const n = Number(value);
   if (!Number.isInteger(n) || n <= 0) throw new HttpError(400, `${label} inválido`);

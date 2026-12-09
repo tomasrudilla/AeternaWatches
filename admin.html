@@ -39,6 +39,8 @@
     <nav id="side-nav">
       <button type="button" class="nav-item on" data-nav="watches" data-section="watches"><span class="ic">◇</span> Relojes</button>
       <button type="button" class="nav-item" data-nav="clients" data-section="clients"><span class="ic">✦</span> Clientes</button>
+      <button type="button" class="nav-item" data-nav="banner" data-section="banner"><span class="ic">▭</span> Banner</button>
+      <button type="button" class="nav-item" data-nav="featured" data-section="featured"><span class="ic">★</span> Destacadas</button>
     </nav>
     <div class="side-foot">
       <a href="index.html" target="_blank" rel="noopener">Ver sitio</a>
@@ -64,6 +66,23 @@
       <a class="btn solid" href="admin-cliente.html">+ Nueva reseña</a>
     </header>
 
+    <header class="topbar" id="topbar-banner" hidden>
+      <div>
+        <div class="eyebrow">Inicio</div>
+        <h1>Banner</h1>
+        <p class="meta" id="banner-meta"></p>
+      </div>
+      <a class="btn solid" href="admin-banner.html">+ Nuevo banner</a>
+    </header>
+    <header class="topbar" id="topbar-featured" hidden>
+      <div>
+        <div class="eyebrow">Inicio</div>
+        <h1>Piezas destacadas</h1>
+        <p class="meta" id="featured-meta"></p>
+      </div>
+      <a class="btn solid" href="admin-destacada.html">+ Nueva destacada</a>
+    </header>
+
     <div class="content">
       <section id="section-watches">
         <div class="stats" id="watch-stats"></div>
@@ -73,6 +92,14 @@
         <div class="stats" id="client-stats"></div>
         <div class="cards" id="client-cards"></div>
       </section>
+      <section id="section-banner" hidden>
+        <div class="stats" id="banner-stats"></div>
+        <div class="cards" id="banner-cards"></div>
+      </section>
+      <section id="section-featured" hidden>
+        <div class="stats" id="featured-stats"></div>
+        <div class="cards" id="featured-cards"></div>
+      </section>
     </div>
   </div>
 </div>
@@ -81,7 +108,9 @@
 <script src="admin-shared.js"></script>
 <script>
 const $ = (s) => document.querySelector(s);
-let watches = [], reviews = [], reviewsReady = true;
+let watches = [], reviews = [], slides = [], featured = [];
+let reviewsReady = true, homeReady = true;
+const SECTIONS = ["watches", "clients", "banner", "featured"];
 
 const priceLabel = (w) => (w.price != null ? `${w.currency} ${Number(w.price).toLocaleString("es-AR")}` : "Consultar");
 
@@ -91,10 +120,11 @@ function showApp(on) {
 }
 
 function setSection(name) {
-  $("#section-watches").hidden = name !== "watches";
-  $("#section-clients").hidden = name !== "clients";
-  $("#topbar-watches").hidden = name !== "watches";
-  $("#topbar-clients").hidden = name !== "clients";
+  if (!SECTIONS.includes(name)) name = "watches";
+  for (const n of SECTIONS) {
+    $(`#section-${n}`).hidden = n !== name;
+    $(`#topbar-${n}`).hidden = n !== name;
+  }
   Admin.mountSidebar(name);
   location.hash = name;
 }
@@ -157,6 +187,60 @@ function renderReviews() {
     : `<div class="empty-state" style="grid-column:1/-1"><h3>Sin reseñas</h3><p>Agregá testimonios reales de clientes para la sección “Lo que dicen de nosotros”.</p><br><a class="btn solid" href="admin-cliente.html">+ Nueva reseña</a></div>`;
 }
 
+const homeSetupNote = `<div class="empty-state" style="grid-column:1/-1;margin-bottom:18px;padding:24px;text-align:left"><h3 style="font-size:22px">Falta crear las tablas en Neon</h3><p>Ejecutá el archivo <code>db/home-sections.sql</code> en el SQL Editor de Neon.</p></div>`;
+
+function renderSlides() {
+  const pub = slides.filter((s) => s.published).length;
+  $("#banner-meta").textContent = `${slides.length} banner${slides.length === 1 ? "" : "s"} · rotan en la portada si hay más de uno publicado`;
+  $("#banner-stats").innerHTML = `${homeReady ? "" : homeSetupNote}
+    <div class="stat"><b>${slides.length}</b><span>Total</span></div>
+    <div class="stat"><b>${pub}</b><span>Publicados</span></div>`;
+  $("#banner-cards").innerHTML = slides.length
+    ? slides.map((s) => `
+    <article class="card-item">
+      <div class="media"><img src="${Admin.esc(s.image)}" alt="" loading="lazy"></div>
+      <div class="body">
+        <h3 class="title">${Admin.esc(s.headline)}${s.headline_em ? ` <em>${Admin.esc(s.headline_em)}</em>` : ""}</h3>
+        <div class="badges">
+          ${s.published ? `<span class="badge">Publicado</span>` : `<span class="badge off">Oculto</span>`}
+          ${s.watch_brand ? `<span class="badge">→ ${Admin.esc(s.watch_brand)} ${Admin.esc(s.watch_name)}</span>` : ""}
+        </div>
+        <div class="foot">
+          <a class="btn small solid" href="admin-banner.html?id=${s.id}">Editar</a>
+          <button type="button" class="btn small danger" data-del-slide="${s.id}">Eliminar</button>
+        </div>
+      </div>
+    </article>`).join("")
+    : `<div class="empty-state" style="grid-column:1/-1"><h3>Sin banners</h3><p>Mientras no haya ninguno, el sitio muestra el banner original.</p><br><a class="btn solid" href="admin-banner.html">+ Nuevo banner</a></div>`;
+}
+
+function renderFeatured() {
+  const pub = featured.filter((f) => f.published).length;
+  $("#featured-meta").textContent = `${featured.length} pieza${featured.length === 1 ? "" : "s"} · rotan en la home si hay más de una publicada`;
+  $("#featured-stats").innerHTML = `${homeReady ? "" : homeSetupNote}
+    <div class="stat"><b>${featured.length}</b><span>Total</span></div>
+    <div class="stat"><b>${pub}</b><span>Publicadas</span></div>`;
+  $("#featured-cards").innerHTML = featured.length
+    ? featured.map((f) => `
+    <article class="card-item">
+      <div class="media">
+        ${f.photos[0] ? `<img src="${Admin.esc(f.photos[0].src)}" alt="" loading="lazy">` : `<div class="placeholder">Sin foto</div>`}
+      </div>
+      <div class="body">
+        <div class="brand">${Admin.esc(f.watch_brand)}</div>
+        <h3 class="title">${Admin.esc(f.title || f.watch_name)}${f.title_em ? ` <em>${Admin.esc(f.title_em)}</em>` : ""}</h3>
+        <div class="badges">
+          ${f.published ? `<span class="badge">Publicada</span>` : `<span class="badge off">Oculta</span>`}
+        </div>
+        <div class="foot">
+          <a class="btn small solid" href="admin-destacada.html?id=${f.id}">Editar</a>
+          <button type="button" class="btn small danger" data-del-featured="${f.id}">Eliminar</button>
+        </div>
+      </div>
+    </article>`).join("")
+    : `<div class="empty-state" style="grid-column:1/-1"><h3>Sin piezas destacadas</h3><p>Elegí un reloj de la colección para mostrarlo en grande en la home.</p><br><a class="btn solid" href="admin-destacada.html">+ Nueva destacada</a></div>`;
+}
+
 async function loadAll() {
   watches = await Admin.api("/api/watches?all=1");
   try {
@@ -166,8 +250,18 @@ async function loadAll() {
     reviews = [];
     reviewsReady = false;
   }
+  try {
+    [slides, featured] = await Promise.all([Admin.api("/api/hero?all=1"), Admin.api("/api/featured?all=1")]);
+    homeReady = true;
+  } catch {
+    slides = [];
+    featured = [];
+    homeReady = false;
+  }
   renderWatches();
   renderReviews();
+  renderSlides();
+  renderFeatured();
 }
 
 async function removeWatch(id) {
@@ -175,6 +269,20 @@ async function removeWatch(id) {
   if (!confirm(`¿Eliminar ${w.brand} ${w.name} y todas sus fotos?`)) return;
   await Admin.api(`/api/watches?id=${id}`, { method: "DELETE" });
   Admin.toast("Reloj eliminado");
+  await loadAll();
+}
+
+async function removeSlide(id) {
+  if (!confirm("¿Eliminar este banner?")) return;
+  await Admin.api(`/api/hero?id=${id}`, { method: "DELETE" });
+  Admin.toast("Banner eliminado");
+  await loadAll();
+}
+
+async function removeFeatured(id) {
+  if (!confirm("¿Quitar esta pieza de las destacadas? El reloj no se elimina.")) return;
+  await Admin.api(`/api/featured?id=${id}`, { method: "DELETE" });
+  Admin.toast("Pieza destacada eliminada");
   await loadAll();
 }
 
@@ -207,6 +315,10 @@ document.getElementById("side-nav").addEventListener("click", (e) => {
 document.addEventListener("click", (e) => {
   const dw = e.target.closest("[data-del-watch]");
   if (dw) return removeWatch(+dw.dataset.delWatch).catch((err) => Admin.toast(err.message));
+  const ds = e.target.closest("[data-del-slide]");
+  if (ds) return removeSlide(+ds.dataset.delSlide).catch((err) => Admin.toast(err.message));
+  const df = e.target.closest("[data-del-featured]");
+  if (df) return removeFeatured(+df.dataset.delFeatured).catch((err) => Admin.toast(err.message));
   const dr = e.target.closest("[data-del-review]");
   if (dr) return removeReview(+dr.dataset.delReview).catch((err) => Admin.toast(err.message));
 });
