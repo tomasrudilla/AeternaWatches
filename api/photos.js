@@ -18,7 +18,7 @@ export default route({
   },
 
   async POST(req, res) {
-    requireAdmin(req);
+    await requireAdmin(req);
     const { watch_id: watchId, data } = req.body || {};
     const wid = intParam(watchId, "watch_id");
     if (typeof data !== "string" || !data) throw new HttpError(400, "Falta la imagen");
@@ -43,7 +43,7 @@ export default route({
   },
 
   async PUT(req, res) {
-    requireAdmin(req);
+    await requireAdmin(req);
     const { watch_id: watchId, order } = req.body || {};
     const wid = intParam(watchId, "watch_id");
     if (!Array.isArray(order) || !order.length) throw new HttpError(400, "Orden inválido");
@@ -56,7 +56,7 @@ export default route({
   },
 
   async DELETE(req, res) {
-    requireAdmin(req);
+    await requireAdmin(req);
     const id = intParam(req.query.id, "id");
     const rows = await db()`delete from watch_photos where id = ${id} returning id`;
     if (!rows.length) throw new HttpError(404, "Foto no encontrada");

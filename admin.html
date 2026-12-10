@@ -44,6 +44,7 @@
     </nav>
     <div class="side-foot">
       <a href="index.html" target="_blank" rel="noopener">Ver sitio</a>
+      <button type="button" id="change-pass">Cambiar contraseña</button>
       <button type="button" id="logout">Cerrar sesión</button>
     </div>
   </aside>
@@ -103,6 +104,20 @@
     </div>
   </div>
 </div>
+
+<dialog class="dialog" id="pass-dialog">
+  <form id="pass-form">
+    <h2>Cambiar contraseña</h2>
+    <label class="field"><span>Contraseña actual</span><input type="password" name="current" autocomplete="current-password" required></label>
+    <label class="field"><span>Nueva (mínimo 10 caracteres)</span><input type="password" name="next" autocomplete="new-password" minlength="10" maxlength="128" required></label>
+    <label class="field"><span>Repetir la nueva</span><input type="password" name="repeat" autocomplete="new-password" required></label>
+    <p class="error" id="pass-error"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="pass-cancel">Cancelar</button>
+      <button type="submit" class="btn solid">Guardar</button>
+    </div>
+  </form>
+</dialog>
 
 <div class="toast" id="toast"></div>
 <script src="admin-shared.js"></script>
@@ -301,6 +316,31 @@ $("#login-form").addEventListener("submit", async (e) => {
     $("#login-error").textContent = err.message;
   } finally {
     Admin.signingIn = false;
+  }
+});
+
+$("#change-pass").addEventListener("click", () => {
+  $("#pass-form").reset();
+  $("#pass-error").textContent = "";
+  $("#pass-dialog").showModal();
+});
+$("#pass-cancel").addEventListener("click", () => $("#pass-dialog").close());
+$("#pass-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target.elements;
+  const error = $("#pass-error");
+  error.textContent = "";
+  if (f.next.value !== f.repeat.value) {
+    error.textContent = "Las contraseñas nuevas no coinciden";
+    return;
+  }
+  try {
+    await Admin.api("/api/password", { method: "PUT", body: JSON.stringify({ current: f.current.value, next: f.next.value }) });
+    Admin.setPassword(f.next.value);
+    $("#pass-dialog").close();
+    Admin.toast("Contraseña actualizada");
+  } catch (err) {
+    error.textContent = err.message;
   }
 });
 

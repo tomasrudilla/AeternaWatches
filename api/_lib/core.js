@@ -1,5 +1,6 @@
 import { neon } from "@neondatabase/serverless";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { promisify } from "node:util";
 
 export class HttpError extends Error {
   constructor(status, message) {
@@ -17,12 +18,44 @@ export function db() {
 
 const digest = (s) => createHash("sha256").update(s).digest();
 
-export function requireAdmin(req) {
-  const expected = process.env.ADMIN_PASSWORD;
-  if (!expected) throw new HttpError(503, "Falta configurar ADMIN_PASSWORD en Vercel");
+const scryptAsync = promisify(scrypt);
+
+export async function hashPassword(password) {
+  const salt = randomBytes(16);
+  const key = await scryptAsync(password, salt, 64);
+  return `scrypt$${salt.toString("base64")}$${key.toString("base64")}`;
+}
+
+async function verifyHash(password, stored) {
+  const [scheme, salt, hash] = stored.split("$");
+  const expected = Buffer.from(hash || "", "base64");
+  if (scheme !== "scrypt" || expected.length !== 64) return false;
+  return timingSafeEqual(await scryptAsync(password, Buffer.from(salt, "base64"), 64), expected);
+}
+
+async function storedHash() {
+  try {
+    const [row] = await db()`select password_hash from admin_auth where id`;
+    return row?.password_hash ?? null;
+  } catch (err) {
+    if (err.code === "42P01") return null; // todavía no existe la tabla
+    throw err;
+  }
+}
+
+// Manda la contraseña guardada en la base. ADMIN_PASSWORD solo sirve mientras no haya ninguna.
+export async function checkPassword(password) {
+  const hash = await storedHash();
+  if (hash) return verifyHash(password, hash);
+  const initial = process.env.ADMIN_PASSWORD;
+  if (!initial) throw new HttpError(503, "No hay contraseña de administrador configurada");
+  return timingSafeEqual(digest(password), digest(initial));
+}
+
+export async function requireAdmin(req) {
   const header = req.headers.authorization || "";
   const given = header.startsWith("Bearer ") ? header.slice(7) : "";
-  if (!timingSafeEqual(digest(given), digest(expected))) throw new HttpError(401, "No autorizado");
+  if (!given || !(await checkPassword(given))) throw new HttpError(401, "No autorizado");
 }
 
 export function text(value, max) {

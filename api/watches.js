@@ -53,7 +53,7 @@ const withSrc = (w) => ({
 export default route({
   async GET(req, res) {
     const all = req.query.all === "1";
-    if (all) requireAdmin(req);
+    if (all) await requireAdmin(req);
     const rows = await db()`
       select w.id, w.slug, w.brand, w.name, w.dial, w.strap, w.movement, w.condition, w.description,
              w.price::float8 as price, w.currency, w.sold, w.published, w.sort_order,
@@ -69,7 +69,7 @@ export default route({
   },
 
   async POST(req, res) {
-    requireAdmin(req);
+    await requireAdmin(req);
     const w = readWatch(req.body || {});
     const sql = db();
     const slug = await uniqueSlug(sql, slugify(`${w.brand} ${w.name}`));
@@ -83,7 +83,7 @@ export default route({
   },
 
   async PUT(req, res) {
-    requireAdmin(req);
+    await requireAdmin(req);
     const id = intParam(req.query.id, "id");
     const w = readWatch(req.body || {});
     const rows = await db()`
@@ -99,7 +99,7 @@ export default route({
   },
 
   async DELETE(req, res) {
-    requireAdmin(req);
+    await requireAdmin(req);
     const id = intParam(req.query.id, "id");
     const rows = await db()`delete from watches where id = ${id} returning id`;
     if (!rows.length) throw new HttpError(404, "Reloj no encontrado");

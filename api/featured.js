@@ -23,7 +23,7 @@ function readFeatured(body) {
 export default route({
   async GET(req, res) {
     const all = req.query.all === "1";
-    if (all) requireAdmin(req);
+    if (all) await requireAdmin(req);
     const rows = await db()`
       select f.id, f.watch_id, f.title, f.title_em, f.description, f.facts, f.published, f.sort_order,
              w.slug as watch_slug, w.brand as watch_brand, w.name as watch_name,
@@ -42,7 +42,7 @@ export default route({
   },
 
   async POST(req, res) {
-    requireAdmin(req);
+    await requireAdmin(req);
     const f = readFeatured(req.body || {});
     try {
       const [row] = await db()`
@@ -58,7 +58,7 @@ export default route({
   },
 
   async PUT(req, res) {
-    requireAdmin(req);
+    await requireAdmin(req);
     const id = intParam(req.query.id, "id");
     const f = readFeatured(req.body || {});
     try {
@@ -77,7 +77,7 @@ export default route({
   },
 
   async DELETE(req, res) {
-    requireAdmin(req);
+    await requireAdmin(req);
     const id = intParam(req.query.id, "id");
     const rows = await db()`delete from featured_pieces where id = ${id} returning id`;
     if (!rows.length) throw new HttpError(404, "Pieza destacada no encontrada");

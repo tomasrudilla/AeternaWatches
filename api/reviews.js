@@ -28,7 +28,7 @@ function readReview(body) {
 export default route({
   async GET(req, res) {
     const all = req.query.all === "1";
-    if (all) requireAdmin(req);
+    if (all) await requireAdmin(req);
     const rows = await db()`
       select id, client_name, context, quote, stars, published, sort_order, created_at
       from client_reviews
@@ -39,7 +39,7 @@ export default route({
   },
 
   async POST(req, res) {
-    requireAdmin(req);
+    await requireAdmin(req);
     const r = readReview(req.body || {});
     const [row] = await db()`
       insert into client_reviews (client_name, context, quote, stars, published, sort_order)
@@ -49,7 +49,7 @@ export default route({
   },
 
   async PUT(req, res) {
-    requireAdmin(req);
+    await requireAdmin(req);
     const id = intParam(req.query.id, "id");
     const r = readReview(req.body || {});
     const rows = await db()`
@@ -63,7 +63,7 @@ export default route({
   },
 
   async DELETE(req, res) {
-    requireAdmin(req);
+    await requireAdmin(req);
     const id = intParam(req.query.id, "id");
     const rows = await db()`delete from client_reviews where id = ${id} returning id`;
     if (!rows.length) throw new HttpError(404, "Reseña no encontrada");

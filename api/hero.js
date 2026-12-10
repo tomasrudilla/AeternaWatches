@@ -55,7 +55,7 @@ export default route({
     }
 
     const all = req.query.all === "1";
-    if (all) requireAdmin(req);
+    if (all) await requireAdmin(req);
     const rows = await db()`
       select s.id, s.headline, s.headline_em, s.subtitle, s.watch_id, s.image_url,
              (s.image_data is not null) as has_data, s.published, s.sort_order, s.updated_at,
@@ -69,7 +69,7 @@ export default route({
   },
 
   async POST(req, res) {
-    requireAdmin(req);
+    await requireAdmin(req);
     const s = readSlide(req.body || {}, { imageRequired: true });
     try {
       const [row] = await db()`
@@ -85,7 +85,7 @@ export default route({
   },
 
   async PUT(req, res) {
-    requireAdmin(req);
+    await requireAdmin(req);
     const id = intParam(req.query.id, "id");
     const s = readSlide(req.body || {}, { imageRequired: false });
     try {
@@ -107,7 +107,7 @@ export default route({
   },
 
   async DELETE(req, res) {
-    requireAdmin(req);
+    await requireAdmin(req);
     const id = intParam(req.query.id, "id");
     const rows = await db()`delete from hero_slides where id = ${id} returning id`;
     if (!rows.length) throw new HttpError(404, "Banner no encontrado");
