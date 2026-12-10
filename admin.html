@@ -13,7 +13,7 @@
 </head>
 <body>
 
-<div class="login-page" id="login-view">
+<div class="login-page" id="login-view" hidden>
   <div class="login-brand">
     <img src="img/logo-horizontal-cream.png" alt="Aeterna Watches">
     <div>
@@ -53,7 +53,7 @@
       <div>
         <div class="eyebrow">Colección</div>
         <h1>Relojes</h1>
-        <p class="meta" id="watches-meta"></p>
+        <p class="meta" id="watches-meta">Cargando…</p>
       </div>
       <a class="btn solid" href="admin-reloj.html">+ Nuevo reloj</a>
     </header>
@@ -61,7 +61,7 @@
       <div>
         <div class="eyebrow">Clientes</div>
         <h1>Reseñas</h1>
-        <p class="meta" id="clients-meta"></p>
+        <p class="meta" id="clients-meta">Cargando…</p>
       </div>
       <a class="btn solid" href="admin-cliente.html">+ Nueva reseña</a>
     </header>
@@ -70,7 +70,7 @@
       <div>
         <div class="eyebrow">Inicio</div>
         <h1>Banner</h1>
-        <p class="meta" id="banner-meta"></p>
+        <p class="meta" id="banner-meta">Cargando…</p>
       </div>
       <a class="btn solid" href="admin-banner.html">+ Nuevo banner</a>
     </header>
@@ -78,7 +78,7 @@
       <div>
         <div class="eyebrow">Inicio</div>
         <h1>Piezas destacadas</h1>
-        <p class="meta" id="featured-meta"></p>
+        <p class="meta" id="featured-meta">Cargando…</p>
       </div>
       <a class="btn solid" href="admin-destacada.html">+ Nueva destacada</a>
     </header>
@@ -242,22 +242,16 @@ function renderFeatured() {
 }
 
 async function loadAll() {
-  watches = await Admin.api("/api/watches?all=1");
-  try {
-    reviews = await Admin.api("/api/reviews?all=1");
-    reviewsReady = true;
-  } catch {
-    reviews = [];
-    reviewsReady = false;
-  }
-  try {
-    [slides, featured] = await Promise.all([Admin.api("/api/hero?all=1"), Admin.api("/api/featured?all=1")]);
-    homeReady = true;
-  } catch {
-    slides = [];
-    featured = [];
-    homeReady = false;
-  }
+  const [w, r, h, f] = await Promise.allSettled(
+    ["watches", "reviews", "hero", "featured"].map((n) => Admin.api(`/api/${n}?all=1`)),
+  );
+  if (w.status === "rejected") throw w.reason;
+  watches = w.value;
+  reviewsReady = r.status === "fulfilled";
+  reviews = reviewsReady ? r.value : [];
+  homeReady = h.status === "fulfilled" && f.status === "fulfilled";
+  slides = h.value || [];
+  featured = f.value || [];
   renderWatches();
   renderReviews();
   renderSlides();
@@ -296,6 +290,7 @@ async function removeReview(id) {
 $("#login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   Admin.setPassword($("#password").value);
+  Admin.signingIn = true;
   $("#login-error").textContent = "";
   try {
     await loadAll();
@@ -304,6 +299,8 @@ $("#login-form").addEventListener("submit", async (e) => {
   } catch (err) {
     sessionStorage.removeItem(Admin.KEY);
     $("#login-error").textContent = err.message;
+  } finally {
+    Admin.signingIn = false;
   }
 });
 
@@ -324,12 +321,12 @@ document.addEventListener("click", (e) => {
 });
 
 if (Admin.password) {
-  loadAll()
-    .then(() => {
-      showApp(true);
-      setSection(location.hash.replace("#", "") || "watches");
-    })
-    .catch(() => Admin.logout());
+  showApp(true);
+  setSection(location.hash.replace("#", "") || "watches");
+  loadAll().catch((err) => Admin.toast(err.message));
+} else {
+  showApp(false);
+  $("#password").focus();
 }
 </script>
 </body>

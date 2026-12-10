@@ -57,6 +57,8 @@ const Admin = {
     });
     const data = res.status === 204 ? null : await res.json().catch(() => null);
     if (res.status === 401) {
+      // en el login no se recarga la página, así se ve el error
+      if (this.signingIn) throw new Error("Contraseña incorrecta");
       this.logout();
       throw new Error("Sesión vencida");
     }
