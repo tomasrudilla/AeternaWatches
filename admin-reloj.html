@@ -49,6 +49,8 @@
               <label class="field"><span>Malla</span><input type="text" name="strap" maxlength="80"></label>
               <label class="field"><span>Movimiento</span><input type="text" name="movement" maxlength="80" list="movements"></label>
               <label class="field"><span>Estado</span><input type="text" name="condition" maxlength="80" list="conditions"></label>
+              <label class="field"><span>N.º de referencia</span><input type="text" name="reference" maxlength="80"></label>
+              <label class="field"><span>Contenido</span><select name="package"><option value="">Sin especificar</option><option value="full_set">Full Set (caja y papeles)</option><option value="watch_box">Reloj y caja</option><option value="watch_only">Solo reloj</option></select></label>
               <label class="field"><span>Precio (vacío = Consultar)</span><input type="number" name="price" min="0" step="0.01"></label>
               <label class="field"><span>Moneda</span><select name="currency"><option>USD</option><option>ARS</option></select></label>
               <label class="field full"><span>Descripción</span><textarea name="description" maxlength="2000"></textarea></label>
@@ -122,7 +124,7 @@ function formData() {
   const f = $("#watch-form").elements;
   return {
     brand: f.brand.value, name: f.name.value, dial: f.dial.value, strap: f.strap.value,
-    movement: f.movement.value, condition: f.condition.value, description: f.description.value,
+    movement: f.movement.value, condition: f.condition.value, reference: f.reference.value, package: f.package.value, description: f.description.value,
     price: f.price.value === "" ? null : Number(f.price.value), currency: f.currency.value,
     sort_order: Number(f.sort_order.value || 0), published: f.published.checked, sold: f.sold.checked,
   };
@@ -231,7 +233,7 @@ async function init() {
     const f = $("#watch-form").elements;
     $("#page-title").textContent = `${editing.brand} ${editing.name}`;
     $("#crumb").textContent = "Editar";
-    for (const k of ["brand", "name", "dial", "strap", "movement", "condition", "description", "currency", "sort_order", "price"]) {
+    for (const k of ["brand", "name", "dial", "strap", "movement", "condition", "reference", "package", "description", "currency", "sort_order", "price"]) {
       f[k].value = editing[k] ?? "";
     }
     f.published.checked = editing.published;

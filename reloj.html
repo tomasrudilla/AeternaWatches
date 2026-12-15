@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="/">
+<title>Aeterna Watches</title>
+<meta name="description" content="Piezas seleccionadas para coleccionistas y amantes del tiempo.">
+<link rel="icon" href="img/logo-isotipo-navy.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#082644;--deep:#041629;--cream:#fdf8ea;--cream-2:#f3ead2;--gold:#a8874a;--gold-2:#d9bd84;--soft:#546678;--line:rgba(8,38,68,.13);--serif:"Cormorant Garamond",Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--cream);color:var(--navy);font:300 16px/1.65 Jost,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+h1{font-family:var(--serif);font-weight:400;line-height:1.05;text-wrap:balance}
+.wrap{width:min(1200px,100% - 44px);margin-inline:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:16px 30px;border:1px solid currentColor;font-weight:400;font-size:12px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;background:transparent;transition:background .3s,color .3s,border-color .3s}
+.btn.solid{background:var(--navy);border-color:var(--navy);color:var(--cream)}
+.btn.solid:hover{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn svg{width:18px;height:18px;fill:currentColor}
+
+header{background:var(--navy);color:var(--cream)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:76px;gap:20px}
+header img{height:40px}
+header a.back{font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+header a.back:hover{color:var(--gold-2)}
+
+.piece{display:grid;grid-template-columns:1.1fr .9fr;gap:70px;padding:56px 0 110px;align-items:start}
+.gallery{position:sticky;top:24px}
+.main{aspect-ratio:4/5;width:100%;object-fit:cover;background:var(--cream-2)}
+.thumbs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.thumbs button{border:0;background:none;padding:0;cursor:pointer;opacity:.5}
+.thumbs img{width:68px;aspect-ratio:4/5;object-fit:cover}
+.thumbs .on{opacity:1;outline:1px solid var(--gold)}
+.brand{font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);font-weight:500}
+h1{font-size:clamp(40px,5vw,64px);margin:10px 0 18px}
+.ref{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--soft);margin-bottom:28px}
+.desc{color:var(--soft);margin-bottom:30px}
+dl{margin-bottom:34px}
+dl div{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}
+dt{color:var(--soft)}dd{text-align:right}
+.sold-note{display:inline-block;margin-bottom:24px;padding:8px 16px;background:var(--deep);color:var(--gold-2);font-size:11px;letter-spacing:.34em;text-transform:uppercase}
+.msg{text-align:center;padding:140px 0}
+.msg h1{margin-bottom:24px}
+
+footer{background:var(--deep);color:var(--cream);padding:46px 0;font-size:13px;text-align:center}
+footer p{opacity:.55}
+
+@media(max-width:960px){
+  .piece{grid-template-columns:1fr;gap:34px;padding:28px 0 80px}
+  .gallery{position:static}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a href="/"><img src="img/logo-horizontal-cream.png" alt="Aeterna Watches"></a>
+    <a class="back" href="/#disponibles">← Volver a las piezas</a>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<footer><p>Piezas seleccionadas para coleccionistas y amantes del tiempo.</p></footer>
+
+<script>
+// Número de WhatsApp con código de país, solo dígitos (el mismo del home).
+const WHATSAPP = "5491133960211";
+
+const PACKAGES = {full_set:"Full Set (caja y papeles)", watch_box:"Reloj y caja", watch_only:"Solo reloj"};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const precio = r => r.price != null ? `${r.currency || "USD"} ${Number(r.price).toLocaleString("es-AR")}` : "Consultar";
+const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.900-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.300.1-.2 0-.3 0-.5l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.200c0 1.300.9 2.500 1.100 2.700s1.900 2.900 4.600 4c1.700.7 2.400.8 3.200.6.5-.1 1.500-.6 1.700-1.200s.2-1.100.2-1.200-.3-.2-.5-.3z"/></svg>';
+
+const slug = decodeURIComponent(location.pathname.replace(/^\/reloj\//, "").replace(/\/$/, ""));
+
+function notFound(){
+  document.title = "Pieza no encontrada · Aeterna Watches";
+  $("#app").innerHTML = `<div class="msg"><h1>No encontramos esta pieza</h1><a class="btn solid" href="/#disponibles">Ver las piezas disponibles</a></div>`;
+}
+
+function show(w, n){
+  $("#m-img").src = w.photos[n]?.src || "";
+  $("#m-thumbs").innerHTML = w.photos.length < 2 ? "" : w.photos.map((p,k) =>
+    `<button data-k="${k}" class="${k===n?"on":""}" aria-label="Foto ${k+1}"><img src="${esc(p.src)}" alt=""></button>`).join("");
+}
+
+function render(w){
+  const name = `${w.brand} ${w.name}`;
+  document.title = `${name} · Aeterna Watches`;
+  const specs = [["Esfera",w.dial],["Malla",w.strap],["Movimiento",w.movement],["Estado",w.condition],
+                 ["Referencia",w.reference],["Contenido",PACKAGES[w.package]],["Precio",w.sold ? "" : precio(w)]]
+    .filter(([,v]) => v).map(([k,v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("");
+  const wa = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hola Aeterna, quería consultar por el ${name}${w.reference ? ` (ref. ${w.reference})` : ""}.`)}`;
+  $("#app").innerHTML = `<div class="piece">
+    <div class="gallery"><img class="main" id="m-img" alt="${esc(name)}"><div class="thumbs" id="m-thumbs"></div></div>
+    <div>
+      <div class="brand">${esc(w.brand)}</div>
+      <h1>${esc(w.name)}</h1>
+      ${w.reference ? `<p class="ref">Ref. ${esc(w.reference)}</p>` : ""}
+      ${w.sold ? `<span class="sold-note">Vendido</span>` : ""}
+      ${w.description ? `<p class="desc">${esc(w.description)}</p>` : ""}
+      <dl>${specs}</dl>
+      <a class="btn solid" href="${wa}" target="_blank" rel="noopener">${ICON}Consultar por WhatsApp</a>
+    </div></div>`;
+  show(w, 0);
+  $("#app").onclick = e => { const k = e.target.closest("[data-k]"); if (k) show(w, +k.dataset.k); };
+}
+
+fetch("/api/watches")
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(list => { const w = list.find(x => x.slug === slug); w ? render(w) : notFound(); })
+  .catch(notFound);
+</script>
+</body>
+</html>

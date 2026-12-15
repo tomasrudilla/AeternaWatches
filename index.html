@@ -167,24 +167,6 @@ footer p{opacity:.55}
 .fab:hover{transform:scale(1.08)}
 .fab svg{width:30px;height:30px;fill:#fff}
 
-dialog{margin:auto;border:0;padding:0;width:min(960px,100% - 24px);max-height:94vh;background:var(--cream);color:var(--navy)}
-dialog[open]{animation:up .4s both}
-dialog::backdrop{background:rgba(4,22,41,.82);backdrop-filter:blur(6px)}
-.modal{display:grid;grid-template-columns:1fr 1fr}
-.main{aspect-ratio:4/5;width:100%;object-fit:cover}
-.thumbs{display:flex;gap:8px;padding:10px}
-.thumbs button{border:0;background:none;padding:0;cursor:pointer;opacity:.5}
-.thumbs img{width:58px;aspect-ratio:4/5;object-fit:cover}
-.thumbs .on{opacity:1;outline:1px solid var(--gold)}
-.info{padding:56px 42px 40px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
-.info .brand{margin:0}
-.info h3{font-size:40px;margin:8px 0 26px}
-.info .desc{font-size:14px;color:var(--soft);margin:-12px 0 26px}
-dl{width:100%;margin-bottom:32px}
-dl div{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14px}
-dt{color:var(--soft)}dd{text-align:right}
-.close{position:absolute;right:12px;top:12px;border:0;background:var(--cream);width:38px;height:38px;border-radius:50%;font-size:22px;cursor:pointer;z-index:2}
-
 .js .rv{opacity:0;transform:translateY(34px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
 .js .rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .rv{opacity:1;transform:none}}
@@ -195,7 +177,7 @@ dt{color:var(--soft)}dd{text-align:right}
   .hero h1{font-size:clamp(46px,13vw,76px)}
   .arch{justify-self:center;width:min(420px,calc(100% - 36px))}
   .plaque{left:-12px;bottom:24px}
-  .feature .wrap,.import .wrap,.modal{grid-template-columns:1fr}
+  .feature .wrap,.import .wrap{grid-template-columns:1fr}
   .feature .wrap,.import .wrap{gap:52px}
   .grid,.sold-grid{grid-template-columns:1fr 1fr;gap:34px 12px}
   .services{grid-template-columns:1fr 1fr}
@@ -208,7 +190,6 @@ dt{color:var(--soft)}dd{text-align:right}
   section.block{padding:80px 0}
   .card h3{font-size:20px}
   .duo{padding:0 34px 50px 0}
-  .info{padding:30px 22px}
   footer .wrap{flex-direction:column;text-align:center}
 }
 </style>
@@ -331,14 +312,6 @@ dt{color:var(--soft)}dd{text-align:right}
 
 <a class="fab" data-wa="Hola Aeterna, quería hacer una consulta." aria-label="Consultar por WhatsApp"></a>
 
-<dialog id="modal">
-  <button class="close" aria-label="Cerrar">×</button>
-  <div class="modal">
-    <div><img class="main" id="m-img" alt=""><div class="thumbs" id="m-thumbs"></div></div>
-    <div class="info"><div class="brand" id="m-brand"></div><h3 id="m-name"></h3><p class="desc" id="m-desc" hidden></p><dl id="m-specs"></dl><a class="btn solid" id="m-wa">Consultar por WhatsApp</a></div>
-  </div>
-</dialog>
-
 <script>
 // Número de WhatsApp con código de país, solo dígitos.
 const WHATSAPP = "5491133960211";
@@ -373,8 +346,8 @@ function render(marca="Todos"){
   const disp = relojes.map((r,i)=>[r,i]).filter(([r])=>!r.sold);
   $("#grid").innerHTML = disp.filter(([r])=>marca==="Todos"||r.brand===marca).map(([r,i],k)=>{
     const alt = `${r.brand} ${r.name}`;
-    return `<button class="card" data-open="${i}" style="animation-delay:${k*60}ms"><div class="ph">${img(r.photos[0],alt)}${img(r.photos[1],"","alt")}</div>
-      <div class="brand">${esc(r.brand)}</div><h3>${esc(r.name)}</h3><span class="more">Consultar</span></button>`}).join("");
+    return `<a class="card" href="reloj/${esc(r.slug)}" style="animation-delay:${k*60}ms"><div class="ph">${img(r.photos[0],alt)}${img(r.photos[1],"","alt")}</div>
+      <div class="brand">${esc(r.brand)}</div><h3>${esc(r.name)}</h3><span class="more">Ver pieza</span></a>`}).join("");
   $("#filters").innerHTML = ["Todos",...new Set(disp.map(([r])=>r.brand))].map(m=>`<button class="chip ${m===marca?'on':''}" data-m="${esc(m)}">${esc(m)}</button>`).join("");
   $("#sold").innerHTML = relojes.filter(r=>r.sold).map(r=>`<div class="sold"><div class="ph">${img(r.photos[0],`${r.brand} ${r.name}`)}<span class="tag">Vendido</span></div><div class="brand">${esc(r.brand)}</div><h3>${esc(r.name)}</h3></div>`).join("");
 }
@@ -547,32 +520,12 @@ $$("[data-wa]").forEach(a=>{a.href=waURL(a.dataset.wa);a.target="_blank";a.rel="
 $(".fab").innerHTML = ICON;
 $("#cta-wa").insertAdjacentHTML("afterbegin", ICON);
 
-const modal = $("#modal"); let actual;
-function show(n){
-  $("#m-img").src = actual.photos[n]?.src || "";
-  $("#m-thumbs").innerHTML = actual.photos.map((p,k)=>`<button data-k="${k}" class="${k===n?'on':''}" aria-label="Foto ${k+1}"><img src="${esc(p.src)}" alt=""></button>`).join("");
-}
-function abrir(i){
-  actual = relojes[i];
-  $("#m-brand").textContent = actual.brand;
-  $("#m-name").textContent = actual.name;
-  $("#m-desc").textContent = actual.description || "";
-  $("#m-desc").hidden = !actual.description;
-  $("#m-img").alt = `${actual.brand} ${actual.name}`;
-  $("#m-specs").innerHTML = [["Esfera",actual.dial],["Malla",actual.strap],["Movimiento",actual.movement||"A completar"],["Estado",actual.condition||"A completar"],["Precio",precio(actual)]]
-    .filter(([,v])=>v).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("");
-  Object.assign($("#m-wa"), {href:waURL(`Hola Aeterna, quería consultar por el ${actual.brand} ${actual.name}.`), target:"_blank", rel:"noopener"});
-  show(0); modal.showModal();
-}
 document.addEventListener("click", e=>{
-  const o = e.target.closest("[data-open]"); if(o) return abrir(+o.dataset.open);
   const s = e.target.closest("[data-slug]");
-  if(s){ const i = relojes.findIndex(r=>r.slug===s.dataset.slug); return i>=0 ? abrir(i) : location.assign("#disponibles"); }
+  if(s) return location.assign(s.dataset.slug ? `reloj/${encodeURIComponent(s.dataset.slug)}` : "#disponibles");
   const fd = e.target.closest("[data-fslide]"); if(fd){ showFeatured(+fd.dataset.fslide); return; }
   const d = e.target.closest("[data-slide]"); if(d){ showSlide(+d.dataset.slide); return; }
   const m = e.target.closest("[data-m]"); if(m) return render(m.dataset.m);
-  const k = e.target.closest("[data-k]"); if(k) return show(+k.dataset.k);
-  if(e.target===modal || e.target.closest(".close")) modal.close();
 });
 
 const header = $("#top"), onScroll = () => header.classList.toggle("stuck", scrollY>30);

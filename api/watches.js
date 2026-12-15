@@ -9,6 +9,8 @@ function text(value, max) {
   return t ? t.slice(0, max) : null;
 }
 
+const PACKAGES = ["full_set", "watch_box", "watch_only"];
+
 function readWatch(body) {
   const brand = text(body.brand, 80);
   const name = text(body.name, 120);
@@ -28,6 +30,8 @@ function readWatch(body) {
     strap: text(body.strap, 80),
     movement: text(body.movement, 80),
     condition: text(body.condition, 80),
+    reference: text(body.reference, 80),
+    package: PACKAGES.includes(body.package) ? body.package : null,
     description: text(body.description, 2000),
     price,
     currency: body.currency === "ARS" ? "ARS" : "USD",
@@ -55,7 +59,7 @@ export default route({
     const all = req.query.all === "1";
     if (all) await requireAdmin(req);
     const rows = await db()`
-      select w.id, w.slug, w.brand, w.name, w.dial, w.strap, w.movement, w.condition, w.description,
+      select w.id, w.slug, w.brand, w.name, w.dial, w.strap, w.movement, w.condition, w.reference, w.package, w.description,
              w.price::float8 as price, w.currency, w.sold, w.published, w.sort_order,
              coalesce(json_agg(json_build_object('id', p.id, 'url', p.url) order by p.position, p.id)
                       filter (where p.id is not null), '[]') as photos
@@ -74,9 +78,9 @@ export default route({
     const sql = db();
     const slug = await uniqueSlug(sql, slugify(`${w.brand} ${w.name}`));
     const [row] = await sql`
-      insert into watches (slug, brand, name, dial, strap, movement, condition, description,
+      insert into watches (slug, brand, name, dial, strap, movement, condition, reference, package, description,
                            price, currency, sold, published, sort_order)
-      values (${slug}, ${w.brand}, ${w.name}, ${w.dial}, ${w.strap}, ${w.movement}, ${w.condition},
+      values (${slug}, ${w.brand}, ${w.name}, ${w.dial}, ${w.strap}, ${w.movement}, ${w.condition}, ${w.reference}, ${w.package},
               ${w.description}, ${w.price}, ${w.currency}, ${w.sold}, ${w.published}, ${w.sortOrder})
       returning id, slug`;
     res.status(201).json(row);
@@ -89,7 +93,8 @@ export default route({
     const rows = await db()`
       update watches set
         brand = ${w.brand}, name = ${w.name}, dial = ${w.dial}, strap = ${w.strap},
-        movement = ${w.movement}, condition = ${w.condition}, description = ${w.description},
+        movement = ${w.movement}, condition = ${w.condition}, reference = ${w.reference}, package = ${w.package},
+        description = ${w.description},
         price = ${w.price}, currency = ${w.currency}, sold = ${w.sold}, published = ${w.published},
         sort_order = ${w.sortOrder}
       where id = ${id}
