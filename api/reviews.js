@@ -36,7 +36,9 @@ export default route({
     if (all) await requireAdmin(req);
     const rows = await db()`
       select r.id, r.client_name, r.context, r.watch_id, r.quote, r.stars, r.published, r.sort_order, r.created_at,
-             coalesce(w.brand || ' ' || w.name, r.context) as label
+             coalesce(w.brand || ' ' || w.name, r.context) as label,
+             (select coalesce(p.url, '/api/photos?id=' || p.id) from watch_photos p
+              where p.watch_id = w.id order by p.position, p.id limit 1) as photo
       from client_reviews r
       left join watches w on w.id = r.watch_id
       where ${all}::boolean or r.published

@@ -153,6 +153,7 @@ section.block{padding:120px 0}
 .rev::before{content:"“";position:absolute;top:-42px;left:50%;translate:-50%;width:76px;height:76px;border-radius:50%;background:var(--gold-2);color:var(--deep);font:500 62px/1.35 var(--serif)}
 .stars{color:var(--gold-2);letter-spacing:6px;font-size:13px}
 .rev blockquote{font:italic 400 25px/1.4 var(--serif);margin:18px 0 26px}
+.rev-watch{width:84px;height:84px;border-radius:50%;object-fit:cover;margin:0 auto 16px;border:1px solid var(--gold-2)}
 .rev cite{font-style:normal;font-size:11px;letter-spacing:.22em;text-transform:uppercase;opacity:.6}
 
 .cta{padding:130px 0 110px}
@@ -368,7 +369,7 @@ const FALLBACK_REVIEWS = [
 let resenas = FALLBACK_REVIEWS;
 let revTimer, revResetting;
 const starRow = n => "★".repeat(Math.max(1, Math.min(5, Number(n) || 5)));
-const revCard = r => `<div class="rev"><div class="stars">${starRow(r.stars)}</div><blockquote>${esc(r.quote)}</blockquote><cite>${esc(r.client_name)}${(r.label||r.context)?` · ${esc(r.label||r.context)}`:""}</cite></div>`;
+const revCard = r => `<div class="rev"><div class="stars">${starRow(r.stars)}</div><blockquote>${esc(r.quote)}</blockquote>${r.photo?`<img class="rev-watch" src="${esc(r.photo)}" alt="${esc(r.label||"")}" loading="lazy">`:""}<cite>${esc(r.client_name)}${(r.label||r.context)?` · ${esc(r.label||r.context)}`:""}</cite></div>`;
 
 function stopRevCarousel(){
   clearInterval(revTimer);

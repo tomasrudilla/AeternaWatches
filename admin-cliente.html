@@ -62,6 +62,7 @@
               <div class="eyebrow">Vista previa</div>
               <div class="stars" id="preview-stars" style="color:var(--gold);letter-spacing:2px;margin:10px 0"></div>
               <blockquote id="preview-quote" style="font:400 26px/1.35 var(--serif);font-style:italic;margin-bottom:12px">“…”</blockquote>
+              <img id="preview-photo" alt="" hidden style="width:84px;height:84px;border-radius:50%;object-fit:cover;margin:0 0 12px;border:1px solid var(--gold)">
               <cite id="preview-cite" style="font-size:13px;color:var(--soft);font-style:normal"></cite>
             </div>
           </div>
@@ -105,6 +106,9 @@ function updatePreview() {
   const q = f.quote.value.trim() || "…";
   const name = f.client_name.value.trim() || "Nombre del cliente";
   const ctx = f.watch.selectedIndex > 0 ? f.watch.selectedOptions[0].textContent : "";
+  const photo = f.watch.selectedOptions[0]?.dataset.photo;
+  $("#preview-photo").hidden = !photo;
+  if (photo) $("#preview-photo").src = photo;
   $("#preview-quote").textContent = `“${q}”`;
   $("#preview-cite").textContent = ctx ? `${name} · ${ctx}` : name;
   $("#preview-stars").textContent = Admin.stars(stars);
@@ -145,7 +149,7 @@ async function init() {
   const watches = await Admin.api("/api/watches?all=1");
   const sold = watches.filter((w) => w.sold);
   $("#review-form").elements.watch.innerHTML = `<option value="">Sin reloj</option>` +
-    sold.map((w) => `<option value="${w.id}">${Admin.esc(`${w.brand} ${w.name}`)}</option>`).join("");
+    sold.map((w) => `<option value="${w.id}" data-photo="${Admin.esc(w.photos[0]?.src || "")}">${Admin.esc(`${w.brand} ${w.name}`)}</option>`).join("");
   if (reviewId) {
     const all = await Admin.api("/api/reviews?all=1");
     editing = all.find((r) => r.id === Number(reviewId));
