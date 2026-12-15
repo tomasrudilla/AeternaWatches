@@ -146,14 +146,16 @@ section.block{padding:120px 0}
 
 .rev-wrap.is-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
 .rev-wrap.is-carousel{position:relative}
-.rev-viewport{overflow:hidden}
+.rev-viewport{overflow:hidden;padding-top:70px;margin-top:-70px}
 .rev-track{display:flex;gap:24px;transition:transform .8s cubic-bezier(.2,.7,.2,1);will-change:transform}
 .rev-wrap.is-carousel .rev{flex:0 0 calc((100% - 48px)/3);min-width:0}
 .rev{position:relative;border:1px solid var(--line-c);background:rgba(253,248,234,.035);padding:54px 34px 34px;text-align:center}
 .rev::before{content:"“";position:absolute;top:-42px;left:50%;translate:-50%;width:76px;height:76px;border-radius:50%;background:var(--gold-2);color:var(--deep);font:500 62px/1.35 var(--serif)}
 .stars{color:var(--gold-2);letter-spacing:6px;font-size:13px}
 .rev blockquote{font:italic 400 25px/1.4 var(--serif);margin:18px 0 26px}
-.rev-watch{width:84px;height:84px;border-radius:50%;object-fit:cover;margin:0 auto 16px;border:1px solid var(--gold-2)}
+.rev.has-photo{padding-top:84px}
+.rev.has-photo::before{display:none}
+.rev-watch{position:absolute;top:-64px;left:50%;translate:-50%;width:128px;height:128px;border-radius:50%;object-fit:cover;border:3px solid var(--gold-2);background:var(--cream-2)}
 .rev cite{font-style:normal;font-size:11px;letter-spacing:.22em;text-transform:uppercase;opacity:.6}
 
 .cta{padding:130px 0 110px}
@@ -369,7 +371,7 @@ const FALLBACK_REVIEWS = [
 let resenas = FALLBACK_REVIEWS;
 let revTimer, revResetting;
 const starRow = n => "★".repeat(Math.max(1, Math.min(5, Number(n) || 5)));
-const revCard = r => `<div class="rev"><div class="stars">${starRow(r.stars)}</div><blockquote>${esc(r.quote)}</blockquote>${r.photo?`<img class="rev-watch" src="${esc(r.photo)}" alt="${esc(r.label||"")}" loading="lazy">`:""}<cite>${esc(r.client_name)}${(r.label||r.context)?` · ${esc(r.label||r.context)}`:""}</cite></div>`;
+const revCard = r => `<div class="rev${r.photo?" has-photo":""}">${r.photo?`<img class="rev-watch" src="${esc(r.photo)}" alt="${esc(r.label||"")}" loading="lazy">`:""}<div class="stars">${starRow(r.stars)}</div><blockquote>${esc(r.quote)}</blockquote><cite>${esc(r.client_name)}${(r.label||r.context)?` · ${esc(r.label||r.context)}`:""}</cite></div>`;
 
 function stopRevCarousel(){
   clearInterval(revTimer);
