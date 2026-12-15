@@ -45,7 +45,7 @@
             <p class="hint" style="margin-top:-12px;margin-bottom:22px">Aparece en la home, sección “Lo que dicen de nosotros”.</p>
             <div class="grid2">
               <label class="field"><span>Nombre del cliente *</span><input type="text" name="client_name" maxlength="80" required placeholder="Ej. Martín R."></label>
-              <label class="field"><span>Contexto</span><input type="text" name="context" maxlength="120" placeholder="Ej. Seiko 5 · Permuta"></label>
+              <label class="field"><span>Reloj vendido</span><select name="watch"><option value="">Sin reloj</option></select></label>
               <label class="field full"><span>Reseña *</span><textarea name="quote" maxlength="1000" required placeholder="Lo que contó el cliente sobre la experiencia…"></textarea></label>
               <div class="field"><span>Estrellas</span>
                 <input type="hidden" name="stars" id="stars-val" value="5">
@@ -104,7 +104,7 @@ function updatePreview() {
   const f = $("#review-form").elements;
   const q = f.quote.value.trim() || "…";
   const name = f.client_name.value.trim() || "Nombre del cliente";
-  const ctx = f.context.value.trim();
+  const ctx = f.watch.selectedIndex > 0 ? f.watch.selectedOptions[0].textContent : "";
   $("#preview-quote").textContent = `“${q}”`;
   $("#preview-cite").textContent = ctx ? `${name} · ${ctx}` : name;
   $("#preview-stars").textContent = Admin.stars(stars);
@@ -114,7 +114,8 @@ function formData() {
   const f = $("#review-form").elements;
   return {
     client_name: f.client_name.value,
-    context: f.context.value,
+    watch_id: /^\d+$/.test(f.watch.value) ? Number(f.watch.value) : null,
+    context: f.watch.value === "legacy" ? editing.context : "",
     quote: f.quote.value,
     stars: Number(f.stars.value),
     sort_order: Number(f.sort_order.value || 0),
@@ -141,6 +142,10 @@ async function save(e) {
 
 async function init() {
   renderStarsUi();
+  const watches = await Admin.api("/api/watches?all=1");
+  const sold = watches.filter((w) => w.sold);
+  $("#review-form").elements.watch.innerHTML = `<option value="">Sin reloj</option>` +
+    sold.map((w) => `<option value="${w.id}">${Admin.esc(`${w.brand} ${w.name}`)}</option>`).join("");
   if (reviewId) {
     const all = await Admin.api("/api/reviews?all=1");
     editing = all.find((r) => r.id === Number(reviewId));
@@ -153,7 +158,15 @@ async function init() {
     $("#page-title").textContent = editing.client_name;
     $("#crumb").textContent = "Editar";
     f.client_name.value = editing.client_name;
-    f.context.value = editing.context || "";
+    if (editing.watch_id && !sold.some((w) => w.id === editing.watch_id)) {
+      const w = watches.find((x) => x.id === editing.watch_id);
+      if (w) f.watch.insertAdjacentHTML("beforeend", `<option value="${w.id}">${Admin.esc(`${w.brand} ${w.name}`)} (no figura como vendido)</option>`);
+    }
+    if (editing.watch_id) f.watch.value = String(editing.watch_id);
+    else if (editing.context) {
+      f.watch.insertAdjacentHTML("beforeend", `<option value="legacy">Texto anterior: ${Admin.esc(editing.context)}</option>`);
+      f.watch.value = "legacy";
+    }
     f.quote.value = editing.quote;
     f.sort_order.value = editing.sort_order ?? 0;
     f.published.checked = editing.published;

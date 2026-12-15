@@ -15,9 +15,14 @@ function readReview(body) {
   if (!Number.isInteger(stars) || stars < 1 || stars > 5) stars = 5;
 
   const sortOrder = Number(body.sort_order ?? 0);
+  let watchId = null;
+  if (body.watch_id != null && body.watch_id !== "") watchId = intParam(body.watch_id, "Reloj");
+
   return {
     client_name,
-    context: text(body.context, 120),
+    watchId,
+    // Con reloj elegido, el texto libre no se usa; sin reloj se conserva el de antes.
+    context: watchId ? null : text(body.context, 120),
     quote,
     stars,
     published: body.published !== false,
@@ -30,10 +35,12 @@ export default route({
     const all = req.query.all === "1";
     if (all) await requireAdmin(req);
     const rows = await db()`
-      select id, client_name, context, quote, stars, published, sort_order, created_at
-      from client_reviews
-      where ${all}::boolean or published
-      order by sort_order, created_at desc`;
+      select r.id, r.client_name, r.context, r.watch_id, r.quote, r.stars, r.published, r.sort_order, r.created_at,
+             coalesce(w.brand || ' ' || w.name, r.context) as label
+      from client_reviews r
+      left join watches w on w.id = r.watch_id
+      where ${all}::boolean or r.published
+      order by r.sort_order, r.created_at desc`;
     res.setHeader("Cache-Control", all ? "no-store" : "public, max-age=0, s-maxage=10, stale-while-revalidate=60");
     res.status(200).json(rows);
   },
@@ -42,8 +49,8 @@ export default route({
     await requireAdmin(req);
     const r = readReview(req.body || {});
     const [row] = await db()`
-      insert into client_reviews (client_name, context, quote, stars, published, sort_order)
-      values (${r.client_name}, ${r.context}, ${r.quote}, ${r.stars}, ${r.published}, ${r.sortOrder})
+      insert into client_reviews (client_name, context, watch_id, quote, stars, published, sort_order)
+      values (${r.client_name}, ${r.context}, ${r.watchId}, ${r.quote}, ${r.stars}, ${r.published}, ${r.sortOrder})
       returning id`;
     res.status(201).json(row);
   },
@@ -54,7 +61,7 @@ export default route({
     const r = readReview(req.body || {});
     const rows = await db()`
       update client_reviews set
-        client_name = ${r.client_name}, context = ${r.context}, quote = ${r.quote},
+        client_name = ${r.client_name}, context = ${r.context}, watch_id = ${r.watchId}, quote = ${r.quote},
         stars = ${r.stars}, published = ${r.published}, sort_order = ${r.sortOrder}
       where id = ${id}
       returning id`;

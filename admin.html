@@ -192,7 +192,7 @@ function renderReviews() {
           ${r.published ? "" : `<span class="badge off">Oculta</span>`}
         </div>
         <blockquote class="quote">“${Admin.esc(r.quote)}”</blockquote>
-        <p class="cite">${Admin.esc(r.client_name)}${r.context ? ` · ${Admin.esc(r.context)}` : ""}</p>
+        <p class="cite">${Admin.esc(r.client_name)}${r.label ? ` · ${Admin.esc(r.label)}` : ""}</p>
         <div class="foot">
           <a class="btn small solid" href="admin-cliente.html?id=${r.id}">Editar</a>
           <button type="button" class="btn small danger" data-del-review="${r.id}">Eliminar</button>

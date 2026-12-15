@@ -135,8 +135,10 @@ section.block{padding:120px 0}
 .steps b{font:500 24px var(--serif);display:block}
 .steps span{font-size:14px;color:var(--soft)}
 
-.sold-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
-.sold{text-align:center}
+.sold-marquee{overflow:hidden}
+.sold-track{display:flex;width:max-content;animation:run var(--d,40s) linear infinite}
+.sold-marquee:hover .sold-track{animation-play-state:paused}
+.sold{flex:none;width:280px;margin-right:24px;text-align:center}
 .sold .ph img{filter:grayscale(1) contrast(.95);transition:filter .6s,transform 1.2s}
 .sold:hover .ph img{filter:none;transform:scale(1.04)}
 .sold h3{font-size:21px;margin-top:4px}
@@ -169,7 +171,7 @@ footer p{opacity:.55}
 
 .js .rv{opacity:0;transform:translateY(34px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
 .js .rv.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .rv{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.sold-marquee{overflow-x:auto}*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .rv{opacity:1;transform:none}}
 
 @media(max-width:960px){
   header nav{display:none}
@@ -179,7 +181,8 @@ footer p{opacity:.55}
   .plaque{left:-12px;bottom:24px}
   .feature .wrap,.import .wrap{grid-template-columns:1fr}
   .feature .wrap,.import .wrap{gap:52px}
-  .grid,.sold-grid{grid-template-columns:1fr 1fr;gap:34px 12px}
+  .grid{grid-template-columns:1fr 1fr;gap:34px 12px}
+  .sold{width:62vw;margin-right:12px}
   .services{grid-template-columns:1fr 1fr}
   .svc{padding:28px 20px;border-bottom:1px solid var(--line)}
   .svc:nth-child(3){border-left:0}
@@ -280,7 +283,7 @@ footer p{opacity:.55}
 <section class="block" id="vendidos">
   <div class="wrap">
     <div class="head center rv"><div class="eyebrow">Ya encontraron dueño</div><h2>Vendidos</h2></div>
-    <div class="sold-grid rv" id="sold"></div>
+    <div class="sold-marquee rv" id="sold"></div>
   </div>
 </section>
 
@@ -349,7 +352,13 @@ function render(marca="Todos"){
     return `<a class="card" href="reloj/${esc(r.slug)}" style="animation-delay:${k*60}ms"><div class="ph">${img(r.photos[0],alt)}${img(r.photos[1],"","alt")}</div>
       <div class="brand">${esc(r.brand)}</div><h3>${esc(r.name)}</h3><span class="more">Ver pieza</span></a>`}).join("");
   $("#filters").innerHTML = ["Todos",...new Set(disp.map(([r])=>r.brand))].map(m=>`<button class="chip ${m===marca?'on':''}" data-m="${esc(m)}">${esc(m)}</button>`).join("");
-  $("#sold").innerHTML = relojes.filter(r=>r.sold).map(r=>`<div class="sold"><div class="ph">${img(r.photos[0],`${r.brand} ${r.name}`)}<span class="tag">Vendido</span></div><div class="brand">${esc(r.brand)}</div><h3>${esc(r.name)}</h3></div>`).join("");
+  const vendidos = relojes.filter(r=>r.sold && r.photos[0]);
+  const host = $("#sold");
+  if(!vendidos.length){ host.innerHTML = ""; return; }
+  const item = r => `<div class="sold"><div class="ph">${img(r.photos[0],`${r.brand} ${r.name}`)}<span class="tag">Vendido</span></div><div class="brand">${esc(r.brand)}</div><h3>${esc(r.name)}</h3></div>`;
+  const base = vendidos.map(item).join("");
+  const set = base.repeat(Math.max(1, Math.ceil(8 / vendidos.length)));
+  host.innerHTML = `<div class="sold-track" style="--d:${Math.max(1, Math.ceil(8 / vendidos.length)) * vendidos.length * 5}s">${set}${set}</div>`;
 }
 const FALLBACK_REVIEWS = [
   {client_name:"Nombre del cliente",context:"Modelo",quote:"Acá va la reseña real de un cliente sobre su compra.",stars:5},
@@ -359,7 +368,7 @@ const FALLBACK_REVIEWS = [
 let resenas = FALLBACK_REVIEWS;
 let revTimer, revResetting;
 const starRow = n => "★".repeat(Math.max(1, Math.min(5, Number(n) || 5)));
-const revCard = r => `<div class="rev"><div class="stars">${starRow(r.stars)}</div><blockquote>${esc(r.quote)}</blockquote><cite>${esc(r.client_name)}${r.context?` · ${esc(r.context)}`:""}</cite></div>`;
+const revCard = r => `<div class="rev"><div class="stars">${starRow(r.stars)}</div><blockquote>${esc(r.quote)}</blockquote><cite>${esc(r.client_name)}${(r.label||r.context)?` · ${esc(r.label||r.context)}`:""}</cite></div>`;
 
 function stopRevCarousel(){
   clearInterval(revTimer);
